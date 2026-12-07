@@ -7,7 +7,17 @@ export const REGIONS = [
 ];
 export const REGION_NAME = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
 
-export const ROLES = ['DTS', 'LDTS', 'Recon', 'Trainer', 'Regional leader', 'Executive'];
+export const ROLES = ['DTS', 'LDTS', 'Recon', 'Trainer', 'Regional leader', 'Executive / Admin'];
+
+// What each role can see. Members and Pauls share the member roles; being a Paul is a pairing, not a role.
+export const ROLE_INFO = {
+  DTS: 'Member app only.',
+  LDTS: 'Member app only.',
+  Recon: 'Member app, plus Recon accountability.',
+  Trainer: 'Member app, plus the dashboard’s Training, Events and Announcements pages.',
+  'Regional leader': 'Member app, plus the whole dashboard except Settings, limited to the region they lead.',
+  'Executive / Admin': 'Everything, in every region, including Settings and changing anyone’s role.',
+};
 
 export const MEMBERS = [
   { id: 1, name: 'Marcus Ramirez', initials: 'MR', region: 'east', role: 'DTS', status: 'Active', lang: 'EN', initiated: 'Mar 2026', paul: 'Andre Williams', timothys: 2, shares: 48, training: 10, lastActive: 2, phone: '(713) 555-0118', zip: '77020', shirt: 'L', covenant: 'v2 signed' },
@@ -22,7 +32,7 @@ export const MEMBERS = [
   { id: 10, name: 'Rosa Alvarez', initials: 'RA', region: 'east', role: 'Regional leader', status: 'Active', lang: 'ES', initiated: 'Mar 2024', paul: '—', timothys: 5, shares: 52, training: 10, lastActive: 1, phone: '(713) 555-0101', zip: '77020', shirt: 'M', covenant: 'v2 signed' },
   { id: 11, name: 'Marta Ortiz', initials: 'MO', region: 'el', role: 'Regional leader', status: 'Active', lang: 'ES', initiated: 'Sep 2024', paul: '—', timothys: 3, shares: 47, training: 10, lastActive: 2, phone: '(915) 555-0102', zip: '79901', shirt: 'M', covenant: 'v2 signed' },
   { id: 12, name: 'Daniel Okafor', initials: 'DK', region: 'east', role: 'DTS', status: 'Applicant', lang: 'EN', initiated: '—', paul: '—', timothys: 0, shares: 0, training: 0, lastActive: 2, phone: '(713) 555-0186', zip: '77029', shirt: '—', covenant: 'Not yet' },
-  { id: 13, name: 'Tre Nine', initials: 'T9', region: 'east', role: 'Executive', status: 'Active', lang: 'EN', initiated: 'Founder', paul: '—', timothys: 6, shares: 70, training: 10, lastActive: 1, phone: '(713) 555-0100', zip: '77020', shirt: 'L', covenant: 'v2 signed' },
+  { id: 13, name: 'Tre Nine', initials: 'T9', region: 'east', role: 'Executive / Admin', status: 'Active', lang: 'EN', initiated: 'Founder', paul: '—', timothys: 6, shares: 70, training: 10, lastActive: 1, phone: '(713) 555-0100', zip: '77020', shirt: 'L', covenant: 'v2 signed' },
 ];
 
 export const SHARES = [

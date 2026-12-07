@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { sx } from '../sx.js';
 import { Page, Card, Pill, Avatar, Button, Chips, Search, Table, Drawer, KV, Bar, Row, Stat, Field, INPUT } from './ui.jsx';
-import { MEMBERS, REGIONS, REGION_NAME } from './data.js';
-import { useScope } from '../role.jsx';
+import { REGIONS, REGION_NAME, ROLES, ROLE_INFO } from './data.js';
+import { useScope, useRole } from '../role.jsx';
+import { useStore } from '../store.jsx';
 
 const STATUS_TONE = { Active: 'green', Inactive: 'amber', 'In training': 'blue', Applicant: 'purple' };
 
@@ -15,7 +16,8 @@ function regionFromZip(zip) {
   return '';
 }
 
-const BLANK = { first: '', last: '', phone: '', email: '', zip: '', region: '', role: 'DTS', status: 'Applicant', lang: 'EN', shirt: '', paul: '' };
+const BLANK = { first: '', last: '', phone: '', email: '', zip: '', region: '', role: 'DTS', leads: '', rotation: true, status: 'Applicant', lang: 'EN', shirt: '', paul: '' };
+const STAFF = ['Trainer', 'Regional leader', 'Executive / Admin'];
 
 function formatPhone(v) {
   const d = v.replace(/\D/g, '').slice(0, 10);
@@ -30,7 +32,11 @@ export default function Members() {
   const [region, setRegion] = useState(locked || 'all');
   const [status, setStatus] = useState('all');
   const [open, setOpen] = useState(null);
-  const [members, setMembers] = useState(MEMBERS);
+  const { members, setMembers } = useStore();
+  const { role: viewer } = useRole();
+  // Regional leaders can add and promote members in their own region, up to Trainer. Executives can set any role.
+  const assignable = viewer.id === 'exec' ? ROLES : ROLES.filter((r) => !['Regional leader', 'Executive / Admin'].includes(r));
+  const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState(BLANK);
   const [errors, setErrors] = useState({});
@@ -61,6 +67,7 @@ export default function Members() {
     if (form.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) err.email = 'Check the email address';
     if (!/^\d{5}$/.test(form.zip)) err.zip = 'Enter a 5-digit ZIP';
     if (!form.region) err.region = 'Pick a region';
+    if (form.role === 'Regional leader' && !(form.leads || form.region)) err.leads = 'Pick the region they lead';
     if (Object.keys(err).length) { setErrors(err); return; }
     const name = `${form.first.trim()} ${form.last.trim()}`;
     const m = {
@@ -68,20 +75,39 @@ export default function Members() {
       lang: form.lang, initiated: form.status === 'Active' ? 'Dec 2026' : '—', paul: form.paul || '—', timothys: 0, shares: 0,
       training: form.status === 'Active' ? 10 : 0, lastActive: 1, phone: form.phone, zip: form.zip, shirt: form.shirt || '—',
       covenant: form.status === 'Active' ? 'v2 signed' : 'Not yet', email: form.email,
+      leads: form.role === 'Regional leader' ? (form.leads || form.region) : null,
+      rotation: form.role === 'Trainer' ? form.rotation : false,
+      history: [`Added as ${form.role} by ${viewer.person} · just now`],
     };
     setMembers([m, ...members]);
     setAdding(false);
     setForm(BLANK);
     setErrors({});
     setRegion('all'); setStatus('all'); setQ('');
-    setToast(`${name} added to ${REGION_NAME[form.region]}. They’ll get a text invite to set up their account.`);
+    setToast(`${name} added as ${form.role} in ${REGION_NAME[form.region]}. They’ll get a text invite to set up their own sign-in.`);
     setTimeout(() => setToast(''), 5000);
   };
 
   const approve = (id) => setMembers(members.map((m) => (m.id === id ? { ...m, status: 'In training' } : m)));
 
+  const startEdit = (m) => setEditing({ role: m.role, leads: m.leads || m.region, rotation: m.rotation ?? m.role === 'Trainer' });
+  const saveRole = () => {
+    const m = sel;
+    const extra = editing.role === 'Regional leader' ? ` for ${REGION_NAME[editing.leads]}` : '';
+    setMembers(members.map((x) => (x.id !== m.id ? x : {
+      ...x, role: editing.role,
+      leads: editing.role === 'Regional leader' ? editing.leads : null,
+      rotation: editing.role === 'Trainer' ? editing.rotation : false,
+      history: [`Role changed from ${x.role} to ${editing.role}${extra} by ${viewer.person} · just now`, ...(x.history || [])],
+    })));
+    setEditing(null);
+    setToast(`${m.name} is now ${editing.role}${extra}. Their access changes the next time they open the app.`);
+    setTimeout(() => setToast(''), 5000);
+  };
+  const canEdit = (m) => viewer.id === 'exec' || (!STAFF.slice(1).includes(m.role) && (!locked || m.region === locked));
+
   return (
-    <Page title="Members" actions={<Button variant="primary" onClick={() => setAdding(true)}>Add member</Button>}>
+    <Page title="Members" actions={<Button variant="primary" onClick={() => { setForm({ ...BLANK, region: locked || '' }); setAdding(true); }}>Add member</Button>}>
       {toast && <div role="status" className="screen-in" style={sx('background:var(--tint-green);color:var(--green-text);border-radius:14px;padding:12px 16px;font-size:14px;font-weight:600')}>✓ {toast}</div>}
       <Row>
         <Stat label="Active members" value={counts('Active')} note="DTS + LDTS, initiated" />
@@ -101,7 +127,7 @@ export default function Members() {
           empty="No members match these filters."
           columns={[
             { key: 'name', label: 'Member', render: (m) => <div style={sx('display:flex;align-items:center;gap:10px')}><Avatar initials={m.initials} /><div><div style={sx('font-weight:600')}>{m.name}</div><div style={sx('font-size:12px;color:var(--muted)')}>{m.phone}</div></div></div> },
-            { key: 'role', label: 'Role' },
+            { key: 'role', label: 'Role', render: (m) => (STAFF.includes(m.role) ? <Pill tone={m.role === 'Trainer' ? 'blue' : 'dark'}>{m.role}{m.leads ? ' · ' + REGION_NAME[m.leads] : ''}</Pill> : m.role) },
             { key: 'region', label: 'Region', render: (m) => REGION_NAME[m.region] },
             { key: 'status', label: 'Status', render: (m) => <Pill tone={STATUS_TONE[m.status]}>{m.status}</Pill> },
             { key: 'lang', label: 'Lang' },
@@ -111,14 +137,14 @@ export default function Members() {
         />
       </Card>
 
-      <Drawer open={!!sel} onClose={() => setOpen(null)} title="Member profile">
+      <Drawer open={!!sel} onClose={() => { setOpen(null); setEditing(null); }} title="Member profile">
         {sel && (
           <>
             <div style={sx('display:flex;align-items:center;gap:14px')}>
               <Avatar initials={sel.initials} size={56} />
               <div>
                 <div style={sx("font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;font-size:20px")}>{sel.name}</div>
-                <div style={sx('display:flex;gap:6px;margin-top:6px;flex-wrap:wrap')}><Pill tone={STATUS_TONE[sel.status]}>{sel.status}</Pill><Pill>{sel.role}</Pill><Pill>{sel.lang === 'ES' ? 'Español' : 'English'}</Pill></div>
+                <div style={sx('display:flex;gap:6px;margin-top:6px;flex-wrap:wrap')}><Pill tone={STATUS_TONE[sel.status]}>{sel.status}</Pill><Pill tone={STAFF.includes(sel.role) ? 'dark' : 'gray'}>{sel.role}{sel.leads ? ' · ' + REGION_NAME[sel.leads] : ''}</Pill><Pill>{sel.lang === 'ES' ? 'Español' : 'English'}</Pill></div>
               </div>
             </div>
             {sel.status === 'Applicant' && (
@@ -146,7 +172,45 @@ export default function Members() {
                 <span style={sx('display:flex;align-items:center;gap:8px;font-weight:600')}><Bar pct={sel.training * 10} />{sel.training}/10</span>
               </div>
             </div>
-            <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}><Button>Message</Button><Button>Change role</Button><Button>Move region</Button></div>
+            <div style={sx('display:flex;flex-direction:column;gap:10px')}>
+              <div style={sx('font-weight:700')}>Role & access</div>
+              {editing ? (
+                <div className="screen-in" style={sx('display:flex;flex-direction:column;gap:12px;background:var(--surface-2);border-radius:14px;padding:14px')}>
+                  <F label="Role" hint={ROLE_INFO[editing.role]}>
+                    <select style={INPUT} value={editing.role} onChange={(e) => setEditing({ ...editing, role: e.target.value })}>
+                      {assignable.map((r) => <option key={r}>{r}</option>)}
+                    </select>
+                  </F>
+                  {editing.role === 'Regional leader' && (
+                    <F label="Region they lead">
+                      <select style={INPUT} value={editing.leads} onChange={(e) => setEditing({ ...editing, leads: e.target.value })}>
+                        {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                      </select>
+                    </F>
+                  )}
+                  {editing.role === 'Trainer' && (
+                    <label style={sx('display:flex;align-items:center;gap:10px;font-size:14px;min-height:40px')}>
+                      <input type="checkbox" checked={editing.rotation} onChange={(e) => setEditing({ ...editing, rotation: e.target.checked })} style={sx('width:20px;height:20px;accent-color:#15803D')} />
+                      Add to the trainer rotation
+                    </label>
+                  )}
+                  <div style={sx('display:flex;gap:8px')}><Button variant="primary" onClick={saveRole}>Save role</Button><Button onClick={() => setEditing(null)}>Cancel</Button></div>
+                </div>
+              ) : (
+                <>
+                  <div style={sx('font-size:13px;color:var(--text-2);line-height:1.5')}>{ROLE_INFO[sel.role]}</div>
+                  {canEdit(sel)
+                    ? <div><Button onClick={() => startEdit(sel)}>Change role</Button></div>
+                    : <div style={sx('font-size:12px;color:var(--muted)')}>Only an executive can change this person’s role.</div>}
+                </>
+              )}
+              {(sel.history || []).length > 0 && (
+                <div style={sx('display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)')}>
+                  {sel.history.map((h, i) => <div key={i}>• {h}</div>)}
+                </div>
+              )}
+            </div>
+            <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}><Button>Message</Button><Button>Move region</Button></div>
           </>
         )}
       </Drawer>
@@ -164,7 +228,7 @@ export default function Members() {
             <F label="Region" err={errors.region} hint={form.zip.length === 5 && regionFromZip(form.zip) ? 'Set from ZIP' : undefined}>
               <select style={INPUT} value={form.region} onChange={set('region')}>
                 <option value="">Choose…</option>
-                {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                {REGIONS.filter((r) => !locked || r.id === locked).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
             </F>
           </div>
@@ -176,10 +240,25 @@ export default function Members() {
             </F>
             <F label="Role">
               <select style={INPUT} value={form.role} onChange={set('role')}>
-                {['DTS', 'LDTS', 'Recon', 'Trainer', 'Regional leader'].map((v) => <option key={v}>{v}</option>)}
+                {assignable.map((v) => <option key={v}>{v}</option>)}
               </select>
             </F>
           </div>
+          <div style={sx('font-size:13px;color:var(--text-2);background:var(--surface-2);border-radius:10px;padding:10px 12px;line-height:1.45')}>{ROLE_INFO[form.role]}</div>
+          {form.role === 'Regional leader' && (
+            <F label="Region they lead" err={errors.leads} hint="Usually their home region">
+              <select style={INPUT} value={form.leads || form.region} onChange={set('leads')}>
+                <option value="">Choose…</option>
+                {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </F>
+          )}
+          {form.role === 'Trainer' && (
+            <label style={sx('display:flex;align-items:center;gap:10px;font-size:14px;min-height:40px')}>
+              <input type="checkbox" checked={form.rotation} onChange={(e) => setForm({ ...form, rotation: e.target.checked })} style={sx('width:20px;height:20px;accent-color:#15803D')} />
+              Add to the trainer rotation
+            </label>
+          )}
           <div style={sx('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
             <F label="Language">
               <select style={INPUT} value={form.lang} onChange={set('lang')}><option value="EN">English</option><option value="ES">Español</option></select>
@@ -195,7 +274,7 @@ export default function Members() {
             </select>
           </F>
           <div style={sx('font-size:13px;color:var(--muted);line-height:1.5')}>
-            Status and role decide what they can see. Applicants and people in training don’t get member chat groups until they’re initiated.
+            They get a text invite and set up their own sign-in; admins never handle passwords. Being a Paul isn’t a role: pair them on the Discipleship page.
           </div>
           <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
             <Button type="submit" variant="primary">Add member</Button>

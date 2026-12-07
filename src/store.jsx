@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react';
+import { MEMBERS } from './admin/data.js';
 
 // Demo-only shared state so the leadership dashboard and the member app talk to each other.
 // In the real build this is the `announcements` + `announcement_receipts` tables in Supabase,
@@ -20,6 +21,8 @@ export function StoreProvider({ children }) {
   // Leader-side alerts: which ones a leader has seen, plus live activity from members.
   const [seen, setSeen] = useState({});
   const [activity, setActivity] = useState([]);
+  // Members are shared so a role change on the Members page shows up in Settings → Team & roles.
+  const [members, setMembers] = useState(() => MEMBERS.map((m) => ({ ...m, leads: m.role === 'Regional leader' ? m.region : null, rotation: m.role === 'Trainer', history: [] })));
 
   const api = useMemo(() => {
     const patch = (id, fn) => setList((l) => l.map((a) => (a.id === id ? { ...a, ...fn(a) } : a)));
@@ -28,6 +31,8 @@ export function StoreProvider({ children }) {
       mine: list.filter((a) => a.toMe),
       seen,
       activity,
+      members,
+      setMembers,
       markSeen: (ids) => setSeen((s) => ({ ...s, ...Object.fromEntries([].concat(ids).map((i) => [i, true])) })),
       markRead: (id) => patch(id, () => ({ read: true })),
       acknowledge: (id) => {
@@ -43,7 +48,7 @@ export function StoreProvider({ children }) {
         sent: a.audience === 'Everyone' ? 168 : 40, toMe: ME.groups.includes(a.audience), ...a,
       }, ...l]),
     };
-  }, [list, seen, activity]);
+  }, [list, seen, activity, members]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

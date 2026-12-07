@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { sx } from '../sx.js';
-import { Page, Card, Pill, Button, Row, Toggle, Table } from './ui.jsx';
-import { REGIONS } from './data.js';
+import { Page, Card, Pill, Button, Row, Toggle, Table, Avatar } from './ui.jsx';
+import { REGIONS, REGION_NAME } from './data.js';
+import { useStore } from '../store.jsx';
 
 const PERMS = [
   ['Log gospel shares', [1, 1, 1, 1, 1, 1]],
@@ -58,6 +59,8 @@ export default function Settings() {
         </Card>
       </Row>
 
+      <TeamRoles />
+
       <Card title="Roles & permissions" sub="Enforced by database security rules, so each person only ever sees what their role allows"
         right={<><Button variant="primary" onClick={() => setSaved(true)}>Save changes</Button>{saved && <span role="status" style={sx('font-size:13px;color:var(--green-text);font-weight:600')}>✓ Saved</span>}</>}>
         <div style={sx('overflow-x:auto')}>
@@ -94,5 +97,27 @@ export default function Settings() {
         ))}
       </Card>
     </Page>
+  );
+}
+
+function TeamRoles() {
+  const { members } = useStore();
+  const staff = members.filter((m) => ['Trainer', 'Regional leader', 'Executive / Admin'].includes(m.role));
+  const order = { 'Executive / Admin': 0, 'Regional leader': 1, Trainer: 2 };
+  staff.sort((a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name));
+  return (
+    <Card title="Team & roles" sub="Everyone with leadership access. To add someone or change a role, open them on the Members page."
+      right={<a href="#/admin/members" style={sx('text-decoration:none;background:var(--chrome);color:#FFFFFF;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center')}>Add or change roles</a>}>
+      <Table
+        rows={staff}
+        minWidth={560}
+        columns={[
+          { key: 'name', label: 'Person', render: (m) => <div style={sx('display:flex;align-items:center;gap:10px')}><Avatar initials={m.initials} /><span style={sx('font-weight:600')}>{m.name}</span></div> },
+          { key: 'role', label: 'Role', render: (m) => <Pill tone={m.role === 'Trainer' ? 'blue' : 'dark'}>{m.role}</Pill> },
+          { key: 'scope', label: 'Access', render: (m) => (m.role === 'Executive / Admin' ? 'All regions' : m.role === 'Regional leader' ? REGION_NAME[m.leads || m.region] : m.rotation ? 'Trainer rotation' : 'Not in rotation') },
+          { key: 'last', label: 'Last change', render: (m) => <span style={sx('font-size:12px;color:var(--muted)')}>{(m.history || [])[0] || '—'}</span> },
+        ]}
+      />
+    </Card>
   );
 }

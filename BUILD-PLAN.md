@@ -70,6 +70,14 @@ The demo has a "View as" switch in the top bar. In the real build the role comes
 | Regional leader | Yes | Everything except Settings, limited to their own region |
 | Executive / Admin | Yes | Everything, all regions |
 
+**Adding people and changing roles (in the demo now):**
+- Members → **Add member**: pick the role. Regional leader asks which region they lead; Trainer can be added to the trainer rotation. The person gets a text invite and sets up their own sign-in.
+- Open anyone on Members → **Role & access → Change role**. Each change is logged on their profile ("Role changed from DTS to Trainer by …").
+- Executives can set any role. Regional leaders can add and promote people in their own region up to Trainer, but can't create leaders or executives.
+- Settings → **Team & roles** lists everyone with leadership access.
+
+**Real build:** roles live on `profiles` (role, leads_region_id, in_trainer_rotation) with a `role_changes` audit table. Only an RPC can change a role, and it checks the caller's own role and region. Invites use Supabase Auth phone/email sign-in.
+
 Confirm the final role list and permissions in discovery (Recon, Ambassadors and Presidents' Club roles are not in the demo).
 
 ## Other items for the real build
