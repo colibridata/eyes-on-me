@@ -6,6 +6,7 @@ import Training from './Training.jsx';
 import Events from './Events.jsx';
 import Announcements from './Announcements.jsx';
 import Settings from './Settings.jsx';
+import AlertsBell from './Alerts.jsx';
 
 export const ADMIN_PAGES = [
   { slug: '', label: 'Reports', C: Reports },
@@ -27,6 +28,7 @@ export default function AdminShell({ slug }) {
         <div className="admin-brand">
           <img src="/crest.png" alt="Disciple the Streets crest" />
           <div>Disciple the Streets<span>Leadership</span></div>
+          <AlertsBell />
         </div>
         <div className="admin-links">
           {ADMIN_PAGES.map((p) => (

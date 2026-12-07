@@ -12,13 +12,12 @@ export default function Announcements() {
   const [audience, setAudience] = useState('Everyone');
   const [important, setImportant] = useState(false);
   const [spanish, setSpanish] = useState(true);
-  const [sms, setSms] = useState(false);
   const [sentMsg, setSentMsg] = useState('');
 
   const send = () => {
     if (!title.trim()) return;
     store.publish({ title, body: body || 'Details to follow.', audience, important, lang: spanish ? 'EN + ES' : 'EN' });
-    setSentMsg(`Sent to ${audience}${sms ? ' by push and SMS' : ' by push'}. Open the member app to see it arrive.`);
+    setSentMsg(`Sent to ${audience}. It shows up in their in-app inbox — open the member app to see it arrive.`);
     setTitle(''); setBody(''); setImportant(false);
   };
 
@@ -34,7 +33,6 @@ export default function Announcements() {
           {[
             ['Mark as important', 'Members see a banner until they tap Acknowledge', important, setImportant],
             ['Include Spanish version', 'Members see their chosen language', spanish, setSpanish],
-            ['Also send as SMS', 'Only to members who opted in', sms, setSms],
           ].map(([l, n, v, set]) => (
             <div key={l} style={sx('display:flex;align-items:center;gap:12px')}>
               <div style={sx('flex:1')}><div style={sx('font-size:14px;font-weight:600')}>{l}</div><div style={sx('font-size:12px;color:#5B635E')}>{n}</div></div>

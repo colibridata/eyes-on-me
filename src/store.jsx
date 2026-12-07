@@ -2,7 +2,7 @@ import { createContext, useContext, useMemo, useState } from 'react';
 
 // Demo-only shared state so the leadership dashboard and the member app talk to each other.
 // In the real build this is the `announcements` + `announcement_receipts` tables in Supabase,
-// pushed live to the app with Supabase Realtime.
+// kept live in the app with Supabase Realtime. Alerts are in-app only.
 
 const ME = { name: 'Marcus R.', region: 'East Houston', groups: ['Everyone', 'All initiated members', 'East Houston'] };
 
@@ -17,21 +17,33 @@ const Ctx = createContext(null);
 
 export function StoreProvider({ children }) {
   const [list, setList] = useState(INITIAL);
+  // Leader-side alerts: which ones a leader has seen, plus live activity from members.
+  const [seen, setSeen] = useState({});
+  const [activity, setActivity] = useState([]);
 
   const api = useMemo(() => {
     const patch = (id, fn) => setList((l) => l.map((a) => (a.id === id ? { ...a, ...fn(a) } : a)));
     return {
       list,
       mine: list.filter((a) => a.toMe),
+      seen,
+      activity,
+      markSeen: (ids) => setSeen((s) => ({ ...s, ...Object.fromEntries([].concat(ids).map((i) => [i, true])) })),
       markRead: (id) => patch(id, () => ({ read: true })),
-      acknowledge: (id) => patch(id, (a) => ({ read: true, ackedByMe: true, acked: a.ackedByMe ? a.acked : a.acked + 1 })),
+      acknowledge: (id) => {
+        const a = list.find((x) => x.id === id);
+        if (a && !a.ackedByMe) {
+          setActivity((ev) => [{ id: 'ack-' + id, kind: 'Activity', page: 'announcements', title: `${ME.name} acknowledged “${a.title}”`, meta: `${ME.region} · just now` }, ...ev]);
+        }
+        patch(id, (x) => ({ read: true, ackedByMe: true, acked: x.ackedByMe ? x.acked : x.acked + 1 }));
+      },
       remind: (id) => patch(id, (a) => ({ reminders: a.reminders + 1, ...(a.toMe && !a.ackedByMe ? { read: false } : {}) })),
       publish: (a) => setList((l) => [{
         id: 'n' + Date.now(), from: 'You', date: 'Just now', acked: 0, read: false, ackedByMe: false, reminders: 0,
         sent: a.audience === 'Everyone' ? 168 : 40, toMe: ME.groups.includes(a.audience), ...a,
       }, ...l]),
     };
-  }, [list]);
+  }, [list, seen, activity]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

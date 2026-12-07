@@ -53,8 +53,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .admin-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 28px; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 700; font-size: 15px; line-height: 1.2; }
 .admin-brand img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
-.admin-brand span { display: block; font-weight: 500; color: #A3ABA6; font-size: 13px; }
-.admin-links { display: flex; flex-direction: column; gap: 4px; }
+.admin-brand > div > span { display: block; font-weight: 500; color: #A3ABA6; font-size: 13px; }
+.admin-brand > div { flex: 1; min-width: 0; }
+.admin-bell {
+  position: relative; width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px;
+  background: #1F2A24; border: 1px solid #2C3A32; color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+}
+.admin-bell:hover { background: #27352D; }
+.admin-bell > span {
+  position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 999px; background: #DC2626; color: #FFFFFF; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; border: 2px solid #0F1311;
+  font-family: Inter, system-ui, sans-serif;
+}
+.admin-links { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .admin-links a {
   display: block; text-decoration: none; padding: 11px 12px; border-radius: 12px;
   font-size: 14px; font-weight: 500; color: #C9CFCB; white-space: nowrap;
@@ -66,7 +79,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .admin-user b { display: block; color: #FFFFFF; font-weight: 600; }
 .admin-user span { width: 36px; height: 36px; border-radius: 999px; background: #1F2A24; color: #86EFAC; display: flex; align-items: center; justify-content: center; font-weight: 700; }
 @media (max-width: 820px) {
-  .admin-nav { flex: 1 1 100%; max-width: none; padding: 16px 12px 10px; }
+  .admin-nav { flex: 1 1 100%; max-width: 100%; min-width: 0; padding: 16px 12px 10px; }
+  .admin > main { flex-basis: 100% !important; }
   .admin-brand { padding: 0 4px 12px; }
   .admin-links { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
   .admin-links a { padding: 9px 12px; }

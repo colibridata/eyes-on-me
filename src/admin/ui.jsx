@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { sx } from '../sx.js';
 
 export const H = "font-family:'Plus Jakarta Sans',Inter,sans-serif;";
@@ -145,10 +146,10 @@ export function Drawer({ open, onClose, title, children }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  return createPortal(
     <div style={sx('position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end')}>
       <button aria-label="Close" onClick={onClose} style={sx('position:absolute;inset:0;background:rgba(15,19,17,0.35);border:none')} />
-      <aside role="dialog" aria-modal="true" aria-label={title} className="screen-in" style={sx('position:relative;width:min(440px,100%);height:100%;background:#FFFFFF;box-shadow:-12px 0 40px rgba(15,19,17,0.15);display:flex;flex-direction:column')}>
+      <aside role="dialog" aria-modal="true" aria-label={title} className="screen-in" style={sx('position:relative;width:min(440px,100%);height:100%;background:#FFFFFF;color:#0F1311;font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:14px;line-height:1.4;text-align:left;box-shadow:-12px 0 40px rgba(15,19,17,0.15);display:flex;flex-direction:column')}>
         <div style={sx('display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid #EEF0EC')}>
           <h2 style={sx(H + 'margin:0;font-weight:700;font-size:18px;flex:1')}>{title}</h2>
           <button aria-label="Close panel" onClick={onClose} style={sx('width:40px;height:40px;border-radius:999px;border:none;background:#F1F3EF;display:flex;align-items:center;justify-content:center')}>
@@ -157,7 +158,8 @@ export function Drawer({ open, onClose, title, children }) {
         </div>
         <div style={sx('flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:18px')}>{children}</div>
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 }
 

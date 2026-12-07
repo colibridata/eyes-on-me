@@ -2,47 +2,64 @@
 
 The live demo runs on sample data in the browser. This file lists what each feature needs in the real build (React + Supabase) if Eyes On Me moves forward. Add to it as features are agreed.
 
-## Announcement alerts
+## Alert system (in-app only)
 
-### In the demo now
-- Bell icon in the member app header, with a red count of announcements that still need the member's attention.
+Alerts live inside the web app. **No phone push notifications and no text messages** for alerts. People see them when they open the app.
+
+### Member app (in the demo now)
+- Bell icon in the header with a red count of announcements that still need the member's attention.
 - Announcements inbox, opened from the bell. Unread items are bold and outlined, and important ones are listed first. Important ones need **Acknowledge**; everything else needs **Mark as read**.
 - Red dot on the **Home** tab while any important announcement hasn't been acknowledged.
 - Amber banner at the top of every member screen ("1 important announcement needs your response") until it's acknowledged.
-- Leadership dashboard → Announcements → **Remind the N who haven't** works. The member gets a red "Reminder" tag, and the banner and badge come back.
-- Sending a new announcement from the dashboard makes it show up in the member app's inbox if the member is in that audience.
+- A reminder from a leader brings the banner and badge back, with a red "Reminder" tag.
+
+### Leadership dashboard (in the demo now)
+- Bell icon at the top of the sidebar with a red unread count. It opens an Alerts panel, and each alert links to the page where the leader can act on it.
+- Alert types:
+  - **Applicant**: a new training application is waiting for approval.
+  - **Follow-up**: people who opted in after a gospel share have waited more than 48 hours.
+  - **Care**: members inactive 30+ days.
+  - **Training**: a session has no backup trainer.
+  - **Discipleship**: Paul/Timothy pairs that haven't met this week.
+  - **Announcement**: an important announcement still has people who haven't acknowledged it. The count updates live.
+  - **Activity**: live events from members, e.g. "Marcus R. acknowledged …".
+- "Mark all as read", and opening an alert marks it as read. When an alert's numbers change, it comes back as unread.
+- **Remind the N who haven't** on the Announcements page re-alerts those members in-app.
 
 ### Real build
 **Data (Supabase)**
-- `announcements`: id, title_en, title_es, body_en, body_es, audience_type (everyone / role / region / group / cohort), audience_id, important (bool), send_sms (bool), created_by, created_at.
+- `announcements`: id, title_en, title_es, body_en, body_es, audience_type (everyone / role / region / group / cohort), audience_id, important, created_by, created_at.
 - `announcement_receipts`: announcement_id, member_id, delivered_at, read_at, acknowledged_at, reminder_count, last_reminded_at. One row per recipient, created when the announcement is sent.
-- Row-level security: members see only their own receipts and the announcements addressed to them. Regional leaders see receipt stats for their region only. Executives see everything.
-- A database view or RPC for the unread count, so the bell, Home dot and banner all read the same number.
+- `alerts`: id, recipient_id (a leader), type, entity_type, entity_id, title, region_id, created_at, read_at. Rows are written by database triggers or a scheduled job:
+  - a new applicant → alert to that region's leader and the executives
+  - a follow-up older than 48 hours with no contact → alert to the regional leader
+  - 30 days with no activity → Care alert
+  - a session with no backup trainer 7 days out → Training alert
+  - a pair with no meeting logged by Friday → Discipleship alert
+  - a member acknowledges an announcement → Activity alert to the sender
+- Row-level security: members see only their own receipts. Leaders see only alerts addressed to them, and regional leaders only for their region. Executives see everything.
+- One RPC or view per bell for the unread counts, so the bell, Home dot and banner always agree.
 
 **Live updates**
-- Supabase Realtime subscription on the member's `announcement_receipts`, so the bell and banner update without a refresh.
-
-**Notifications**
-- Web push (service worker + VAPID keys). Works on Android Chrome, desktop browsers, and iPhone/iPad (iOS 16.4+) **only after the member adds the app to their Home Screen**. Tell the client this up front, and build a "How to add to Home Screen" prompt into onboarding.
-- SMS fallback for important announcements, only to members who opted in (Twilio or similar, with STOP/HELP handling and stored consent).
-- Optional email digest for leaders.
+- Supabase Realtime subscriptions on `announcement_receipts` (member app) and `alerts` (dashboard), so counts update without a refresh.
 
 **Reminders**
-- "Remind the rest" sends push + SMS (if opted in) to recipients with no `acknowledged_at`, bumps `reminder_count`, and is rate-limited (e.g. one reminder per 24 hours per announcement).
-- Optional automatic reminder 48 hours after sending if an important announcement is still unacknowledged.
+- "Remind the rest" resets `read_at` for members who haven't acknowledged, bumps `reminder_count`, and is limited to one reminder per 24 hours per announcement.
 
 **Reporting**
 - Read and acknowledge rates per announcement, by region and by role. Export the list of who hasn't acknowledged.
 
 **Testing checklist**
-- Badge count matches the inbox after read, acknowledge and reminder events.
+- Badge counts match the inbox and Alerts panel after read, acknowledge, reminder and mark-all events.
 - A member in two audiences gets one receipt, not two.
 - Spanish-language members see the Spanish title and body.
-- A member who moves regions stops getting the old region's announcements.
-- Push permission denied → in-app bell and banner still work. SMS only goes out with consent.
+- A regional leader never sees another region's alerts.
+- A member who moves regions stops getting the old region's announcements, and their alerts move to the new region's leader.
+
+**Out of scope for now:** phone push notifications and SMS for alerts. They can be added later on top of the same `alerts` and `announcement_receipts` tables if the client asks. (SMS follow-up for people reached through gospel shares is a separate feature and stays.)
 
 ## Other items for the real build
 - Sign-in (Supabase Auth, phone or email) and a `profiles` row created by trigger for each new user.
 - Replace every sample-data array in `src/admin/data.js` and `src/store.jsx` with Supabase queries.
 - Make the placeholder buttons work: Add member, Import from GroupMe, Export CSV/PDF, Download QR poster, Schedule monthly report.
-- A member profile and settings screen in the member app (language, notification preferences, SMS consent, shirt size).
+- A member profile and settings screen in the member app (language, SMS follow-up consent, shirt size).
