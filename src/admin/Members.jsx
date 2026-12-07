@@ -39,7 +39,7 @@ export default function Members() {
           rows={rows}
           empty="No members match these filters."
           columns={[
-            { key: 'name', label: 'Member', render: (m) => <div style={sx('display:flex;align-items:center;gap:10px')}><Avatar initials={m.initials} /><div><div style={sx('font-weight:600')}>{m.name}</div><div style={sx('font-size:12px;color:#6B736E')}>{m.phone}</div></div></div> },
+            { key: 'name', label: 'Member', render: (m) => <div style={sx('display:flex;align-items:center;gap:10px')}><Avatar initials={m.initials} /><div><div style={sx('font-weight:600')}>{m.name}</div><div style={sx('font-size:12px;color:var(--muted)')}>{m.phone}</div></div></div> },
             { key: 'role', label: 'Role' },
             { key: 'region', label: 'Region', render: (m) => REGION_NAME[m.region] },
             { key: 'status', label: 'Status', render: (m) => <Pill tone={STATUS_TONE[m.status]}>{m.status}</Pill> },
@@ -61,7 +61,7 @@ export default function Members() {
               </div>
             </div>
             {sel.status === 'Applicant' && (
-              <div style={sx('background:#F5F3FF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px')}>
+              <div style={sx('background:var(--tint-purple);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px')}>
                 <div style={sx('font-size:14px')}>Applied through the public site for the Winter 2027 training cohort.</div>
                 <div style={sx('display:flex;gap:8px')}><Button variant="primary" onClick={() => { setApproved({ ...approved, [sel.id]: true }); }}>Approve for training</Button><Button>Decline</Button></div>
               </div>
@@ -80,7 +80,7 @@ export default function Members() {
               <KV k="Timothys" v={sel.timothys} />
               <KV k="Gospel shares (12 mo)" v={sel.shares} />
               <div style={sx('display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:8px 0')}>
-                <span style={sx('color:#5B635E')}>Entry-level training</span>
+                <span style={sx('color:var(--muted)')}>Entry-level training</span>
                 <span style={sx('display:flex;align-items:center;gap:8px;font-weight:600')}><Bar pct={sel.training * 10} />{sel.training}/10</span>
               </div>
             </div>

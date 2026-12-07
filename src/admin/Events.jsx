@@ -38,9 +38,9 @@ export default function Events() {
           onRow={setOpen}
           minWidth={760}
           columns={[
-            { key: 'name', label: 'Event', render: (e) => <div><div style={sx('font-weight:600')}>{e.name}</div><div style={sx('font-size:12px;color:#6B736E')}>{e.place}</div></div> },
+            { key: 'name', label: 'Event', render: (e) => <div><div style={sx('font-weight:600')}>{e.name}</div><div style={sx('font-size:12px;color:var(--muted)')}>{e.place}</div></div> },
             { key: 'type', label: 'Type', render: (e) => <Pill>{e.type}</Pill> },
-            { key: 'date', label: 'When', render: (e) => <div>{e.date}<div style={sx('font-size:12px;color:#6B736E')}>{e.time}</div></div> },
+            { key: 'date', label: 'When', render: (e) => <div>{e.date}<div style={sx('font-size:12px;color:var(--muted)')}>{e.time}</div></div> },
             { key: 'region', label: 'Region', render: (e) => regionLabel(e.region) },
             { key: 'rsvp', label: tab === 'Upcoming' ? 'RSVPs' : 'Checked in', render: (e) => (tab === 'Upcoming' ? e.rsvp : `${e.checkedIn} of ${e.rsvp}`), tdStyle: 'font-weight:700' },
             { key: 'hours', label: 'Hours each', render: (e) => (e.hours ? e.hours + ' hrs' : '—') },
@@ -61,9 +61,9 @@ export default function Events() {
               <KV k="RSVPs" v={open.rsvp} />
               <KV k="Checked in" v={open.checkedIn} />
             </div>
-            <div style={sx('background:#F8F9F7;border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center')}>
+            <div style={sx('background:var(--surface-2);border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center')}>
               <QrPlaceholder />
-              <div style={sx('font-size:13px;color:#5B635E;line-height:1.5')}>Members scan this at the event to check in. Scanning twice doesn’t double-count attendance or hours.</div>
+              <div style={sx('font-size:13px;color:var(--muted);line-height:1.5')}>Members scan this at the event to check in. Scanning twice doesn’t double-count attendance or hours.</div>
               <Button>Download QR poster</Button>
             </div>
           </>
@@ -84,7 +84,7 @@ export default function Events() {
             {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         </Field>
-        <div style={sx('font-size:13px;color:#5B635E;line-height:1.5')}>The event goes to that region’s chat with an RSVP button, and a QR code for check-in is made for it.</div>
+        <div style={sx('font-size:13px;color:var(--muted);line-height:1.5')}>The event goes to that region’s chat with an RSVP button, and a QR code for check-in is made for it.</div>
         <Button variant="primary" onClick={create}>Create event</Button>
       </Drawer>
     </Page>

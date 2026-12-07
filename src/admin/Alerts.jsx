@@ -50,20 +50,20 @@ export default function AlertsBell() {
       </button>
       <Drawer open={open} onClose={() => setOpen(false)} title="Alerts">
         <div style={sx('display:flex;align-items:center;gap:10px')}>
-          <span style={sx('font-size:13px;color:#5B635E;flex:1')}>{n ? `${n} unread` : 'You’re all caught up.'}</span>
-          {n > 0 && <button onClick={() => markSeen(unread.map((a) => a.id))} style={sx('background:none;border:none;color:#15803D;font-weight:600;font-size:13px;min-height:36px')}>Mark all as read</button>}
+          <span style={sx('font-size:13px;color:var(--muted);flex:1')}>{n ? `${n} unread` : 'You’re all caught up.'}</span>
+          {n > 0 && <button onClick={() => markSeen(unread.map((a) => a.id))} style={sx('background:none;border:none;color:var(--green-text);font-weight:600;font-size:13px;min-height:36px')}>Mark all as read</button>}
         </div>
         {all.map((a) => {
           const isNew = !seen[a.id];
           return (
-            <button key={a.id} onClick={() => go(a)} style={sx('display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border-radius:14px;color:#0F1311;' + (isNew ? 'background:#FFFFFF;border:1.5px solid #15803D' : 'background:#F8F9F7;border:1.5px solid transparent'))}>
+            <button key={a.id} onClick={() => go(a)} style={sx('display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border-radius:14px;color:var(--text);' + (isNew ? 'background:var(--surface);border:1.5px solid #15803D' : 'background:var(--surface-2);border:1.5px solid transparent'))}>
               <span style={sx('display:flex;align-items:center;gap:8px;width:100%')}>
                 {isNew && <span style={sx('width:8px;height:8px;border-radius:999px;background:#DC2626;flex-shrink:0')} aria-label="Unread" />}
                 <Pill tone={a.tone}>{a.kind}</Pill>
-                <span style={sx('margin-left:auto;font-size:12px;color:#15803D;font-weight:600')}>Open →</span>
+                <span style={sx('margin-left:auto;font-size:12px;color:var(--green-text);font-weight:600')}>Open →</span>
               </span>
               <span style={sx('font-size:14px;' + (isNew ? 'font-weight:700' : 'font-weight:500'))}>{a.title}</span>
-              <span style={sx('font-size:12px;color:#5B635E')}>{a.meta}</span>
+              <span style={sx('font-size:12px;color:var(--muted)')}>{a.meta}</span>
             </button>
           );
         })}

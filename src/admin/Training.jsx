@@ -20,7 +20,7 @@ export default function Training() {
 
       <Card title="Cohort attendance" sub="Each session is offered twice. Attending either (or both) counts as one session credit."
         right={<Chips label="Cohort" value={cohortId} onChange={setCohortId} options={COHORTS.map((c) => [c.id, c.name])} />}>
-        <div style={sx('display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:#3F4642')}>
+        <div style={sx('display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--text-2)')}>
           <Pill tone={cohort.status === 'Active' ? 'green' : 'blue'}>{cohort.status}</Pill>
           <span>Trainer: <b>{cohort.trainer}</b> · Backup: {cohort.backup} · Started {cohort.start}</span>
         </div>
@@ -28,9 +28,9 @@ export default function Training() {
           <table style={sx('border-collapse:separate;border-spacing:4px;font-size:13px;min-width:720px;width:100%')}>
             <thead>
               <tr>
-                <th style={sx('text-align:left;font-size:12px;color:#6B736E;font-weight:600;padding:4px 8px')}>Trainee</th>
-                {SESSIONS.map((s, i) => <th key={s} title={s} style={sx('font-size:12px;color:#6B736E;font-weight:600;padding:4px')}>{i + 1}</th>)}
-                <th style={sx('font-size:12px;color:#6B736E;font-weight:600;padding:4px 8px;text-align:right')}>Done</th>
+                <th style={sx('text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:4px 8px')}>Trainee</th>
+                {SESSIONS.map((s, i) => <th key={s} title={s} style={sx('font-size:12px;color:var(--muted);font-weight:600;padding:4px')}>{i + 1}</th>)}
+                <th style={sx('font-size:12px;color:var(--muted);font-weight:600;padding:4px 8px;text-align:right')}>Done</th>
               </tr>
             </thead>
             <tbody>
@@ -38,7 +38,7 @@ export default function Training() {
                 <tr key={name}>
                   <td style={sx('padding:4px 8px;font-weight:600;white-space:nowrap')}>{name}</td>
                   {SESSIONS.map((s, i) => {
-                    const st = i < n ? 'background:#15803D' : i < cohort.session - 1 ? 'background:#FEE2E2' : 'background:#EEF0EC';
+                    const st = i < n ? 'background:#15803D' : i < cohort.session - 1 ? 'background:var(--tint-red)' : 'background:var(--surface-2)';
                     return <td key={s} title={`${s}: ${i < n ? 'attended' : i < cohort.session - 1 ? 'missed' : 'upcoming'}`} style={sx('height:28px;border-radius:6px;' + st)} />;
                   })}
                   <td style={sx('padding:4px 8px;text-align:right;font-weight:700')}>{n}/10</td>
@@ -47,10 +47,10 @@ export default function Training() {
             </tbody>
           </table>
         </div>
-        <div style={sx('display:flex;gap:16px;font-size:12px;color:#5B635E;flex-wrap:wrap')}>
+        <div style={sx('display:flex;gap:16px;font-size:12px;color:var(--muted);flex-wrap:wrap')}>
           <span style={sx('display:flex;align-items:center;gap:6px')}><span style={sx('width:12px;height:12px;border-radius:3px;background:#15803D')} />Attended</span>
-          <span style={sx('display:flex;align-items:center;gap:6px')}><span style={sx('width:12px;height:12px;border-radius:3px;background:#FEE2E2')} />Missed — needs a make-up</span>
-          <span style={sx('display:flex;align-items:center;gap:6px')}><span style={sx('width:12px;height:12px;border-radius:3px;background:#EEF0EC')} />Upcoming</span>
+          <span style={sx('display:flex;align-items:center;gap:6px')}><span style={sx('width:12px;height:12px;border-radius:3px;background:var(--tint-red)')} />Missed — needs a make-up</span>
+          <span style={sx('display:flex;align-items:center;gap:6px')}><span style={sx('width:12px;height:12px;border-radius:3px;background:var(--surface-2)')} />Upcoming</span>
         </div>
       </Card>
 
@@ -66,7 +66,7 @@ export default function Training() {
               { key: 'paid', label: 'Fee', render: (r) => (r.paid ? <Pill tone="green">Paid</Pill> : <Pill tone="amber">Unpaid</Pill>) },
               { key: 'x', label: '', render: (r) => (!r.covenant || r.shirt === '—' || !r.paid
                 ? <Button onClick={() => setRoster(roster.map((x) => (x.name === r.name ? { ...x, covenant: true, paid: true, shirt: x.shirt === '—' ? 'M' : x.shirt } : x)))}>Mark complete</Button>
-                : <span style={sx('color:#15803D;font-weight:600;font-size:13px')}>✓ Ready</span>) },
+                : <span style={sx('color:var(--green-text);font-weight:600;font-size:13px')}>✓ Ready</span>) },
             ]}
           />
         </Card>

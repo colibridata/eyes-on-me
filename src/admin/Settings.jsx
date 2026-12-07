@@ -52,7 +52,7 @@ export default function Settings() {
             ['groupme', 'GroupMe import', 'One-time import of old group history'],
           ].map(([k, l, n]) => (
             <div key={k} style={sx('display:flex;align-items:center;gap:12px;padding:6px 0')}>
-              <div style={sx('flex:1')}><div style={sx('font-size:14px;font-weight:600')}>{l}</div><div style={sx('font-size:12px;color:#5B635E')}>{n}</div></div>
+              <div style={sx('flex:1')}><div style={sx('font-size:14px;font-weight:600')}>{l}</div><div style={sx('font-size:12px;color:var(--muted)')}>{n}</div></div>
               <Toggle checked={ints[k]} onChange={(v) => setInts({ ...ints, [k]: v })} label={l} />
             </div>
           ))}
@@ -60,21 +60,21 @@ export default function Settings() {
       </Row>
 
       <Card title="Roles & permissions" sub="Enforced by database security rules, so each person only ever sees what their role allows"
-        right={<><Button variant="primary" onClick={() => setSaved(true)}>Save changes</Button>{saved && <span role="status" style={sx('font-size:13px;color:#166534;font-weight:600')}>✓ Saved</span>}</>}>
+        right={<><Button variant="primary" onClick={() => setSaved(true)}>Save changes</Button>{saved && <span role="status" style={sx('font-size:13px;color:var(--green-text);font-weight:600')}>✓ Saved</span>}</>}>
         <div style={sx('overflow-x:auto')}>
           <table style={sx('width:100%;border-collapse:collapse;font-size:14px;min-width:720px')}>
             <thead>
-              <tr style={sx('text-align:left;color:#6B736E;font-size:12px')}>
-                <th style={sx('padding:10px 8px;border-bottom:1px solid #E3E6E1;font-weight:600')}>Permission</th>
-                {ROLE_COLS.map((r) => <th key={r} style={sx('padding:10px 8px;border-bottom:1px solid #E3E6E1;font-weight:600;text-align:center')}>{r}</th>)}
+              <tr style={sx('text-align:left;color:var(--muted);font-size:12px')}>
+                <th style={sx('padding:10px 8px;border-bottom:1px solid var(--line);font-weight:600')}>Permission</th>
+                {ROLE_COLS.map((r) => <th key={r} style={sx('padding:10px 8px;border-bottom:1px solid var(--line);font-weight:600;text-align:center')}>{r}</th>)}
               </tr>
             </thead>
             <tbody>
               {PERMS.map(([label], r) => (
                 <tr key={label}>
-                  <td style={sx('padding:10px 8px;border-bottom:1px solid #F0F2EE;font-weight:500')}>{label}</td>
+                  <td style={sx('padding:10px 8px;border-bottom:1px solid var(--line);font-weight:500')}>{label}</td>
                   {ROLE_COLS.map((role, c) => (
-                    <td key={role} style={sx('padding:10px 8px;border-bottom:1px solid #F0F2EE;text-align:center')}>
+                    <td key={role} style={sx('padding:10px 8px;border-bottom:1px solid var(--line);text-align:center')}>
                       <input type="checkbox" aria-label={`${role}: ${label}`} checked={perms[r][c]} onChange={() => flip(r, c)} style={sx('width:20px;height:20px;accent-color:#15803D')} />
                     </td>
                   ))}
@@ -87,9 +87,9 @@ export default function Settings() {
 
       <Card title="Automatic chat groups" sub="People are added and removed automatically. Nobody has to manage member lists.">
         {GROUP_RULES.map(([g, rule]) => (
-          <div key={g} style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;background:#F8F9F7;border-radius:14px')}>
+          <div key={g} style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;background:var(--surface-2);border-radius:14px')}>
             <Pill tone="green">AUTO</Pill>
-            <div style={sx('flex:1;min-width:200px')}><div style={sx('font-weight:600;font-size:14px')}>{g}</div><div style={sx('font-size:12px;color:#5B635E')}>{rule}</div></div>
+            <div style={sx('flex:1;min-width:200px')}><div style={sx('font-weight:600;font-size:14px')}>{g}</div><div style={sx('font-size:12px;color:var(--muted)')}>{rule}</div></div>
             <Button>Edit rule</Button>
           </div>
         ))}

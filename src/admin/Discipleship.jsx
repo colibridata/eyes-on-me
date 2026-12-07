@@ -38,20 +38,20 @@ export default function Discipleship() {
 
       <Row>
         <Card title="Needs a nudge" sub="No meeting logged this week" style="flex:1 1 340px" right={<Pill tone="amber">{behind.length}</Pill>}>
-          {behind.length === 0 && <div style={sx('color:#5B635E;font-size:14px')}>Every pair has met this week.</div>}
+          {behind.length === 0 && <div style={sx('color:var(--muted);font-size:14px')}>Every pair has met this week.</div>}
           {behind.map((p) => (
-            <div key={p.id} style={sx('display:flex;align-items:center;gap:10px;padding:12px;background:#F8F9F7;border-radius:14px')}>
-              <div style={sx('flex:1;font-size:14px')}><b>{p.paul}</b> → {p.timothy}<div style={sx('font-size:12px;color:#5B635E')}>Week {p.week + 1} of 15 · {REGION_NAME[p.region]}</div></div>
+            <div key={p.id} style={sx('display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface-2);border-radius:14px')}>
+              <div style={sx('flex:1;font-size:14px')}><b>{p.paul}</b> → {p.timothy}<div style={sx('font-size:12px;color:var(--muted)')}>Week {p.week + 1} of 15 · {REGION_NAME[p.region]}</div></div>
               <Button>Send reminder</Button>
             </div>
           ))}
         </Card>
         <Card title="Waiting for a Paul" sub="Pair them with a member who has finished their own 15 weeks" style="flex:1 1 340px">
-          {unpaired.length === 0 && <div style={sx('color:#5B635E;font-size:14px')}>Everyone has a Paul.</div>}
+          {unpaired.length === 0 && <div style={sx('color:var(--muted);font-size:14px')}>Everyone has a Paul.</div>}
           {unpaired.map((u) => (
-            <div key={u.name} style={sx('display:flex;align-items:center;gap:10px;padding:12px;background:#F8F9F7;border-radius:14px')}>
+            <div key={u.name} style={sx('display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface-2);border-radius:14px')}>
               <Avatar initials={u.name.split(' ').map((w) => w[0]).join('').slice(0, 2)} />
-              <div style={sx('flex:1;font-size:14px')}><b>{u.name}</b><div style={sx('font-size:12px;color:#5B635E')}>{u.note} · {REGION_NAME[u.region]}</div></div>
+              <div style={sx('flex:1;font-size:14px')}><b>{u.name}</b><div style={sx('font-size:12px;color:var(--muted)')}>{u.note} · {REGION_NAME[u.region]}</div></div>
               <Button variant="dark" onClick={() => setPairing(u)}>Pair</Button>
             </div>
           ))}
@@ -86,7 +86,7 @@ export default function Discipleship() {
             <Field label="Weekly check-in day">
               <select style={INPUT} defaultValue="Thursday">{['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d) => <option key={d}>{d}</option>)}</select>
             </Field>
-            <div style={sx('font-size:13px;color:#5B635E;line-height:1.5')}>Both people get a notification, and the pair shows up on their Discipleship tab.</div>
+            <div style={sx('font-size:13px;color:var(--muted);line-height:1.5')}>Both people get a notification, and the pair shows up on their Discipleship tab.</div>
             <Button variant="primary" onClick={savePair}>Create pairing</Button>
           </>
         )}

@@ -35,12 +35,12 @@ export default function Announcements() {
             ['Include Spanish version', 'Members see their chosen language', spanish, setSpanish],
           ].map(([l, n, v, set]) => (
             <div key={l} style={sx('display:flex;align-items:center;gap:12px')}>
-              <div style={sx('flex:1')}><div style={sx('font-size:14px;font-weight:600')}>{l}</div><div style={sx('font-size:12px;color:#5B635E')}>{n}</div></div>
+              <div style={sx('flex:1')}><div style={sx('font-size:14px;font-weight:600')}>{l}</div><div style={sx('font-size:12px;color:var(--muted)')}>{n}</div></div>
               <Toggle checked={v} onChange={set} label={l} />
             </div>
           ))}
           <Button variant="primary" onClick={send}>Send announcement</Button>
-          {sentMsg && <div role="status" style={sx('font-size:13px;color:#166534;font-weight:600;line-height:1.45')}>✓ {sentMsg}</div>}
+          {sentMsg && <div role="status" style={sx('font-size:13px;color:var(--green-text);font-weight:600;line-height:1.45')}>✓ {sentMsg}</div>}
         </Card>
 
         <Card title="Sent" sub="Who has read or acknowledged each one. Marcus R. (the member app demo) is in East Houston." style="flex:2 1 480px">
@@ -48,21 +48,21 @@ export default function Announcements() {
             const pct = Math.round((a.acked / a.sent) * 100);
             const missing = a.sent - a.acked;
             return (
-              <div key={a.id} className="screen-in" style={sx('display:flex;flex-direction:column;gap:8px;padding:16px;background:#F8F9F7;border-radius:14px')}>
+              <div key={a.id} className="screen-in" style={sx('display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--surface-2);border-radius:14px')}>
                 <div style={sx('display:flex;flex-wrap:wrap;gap:6px;align-items:center')}>
                   {a.important && <Pill tone="amber">Important</Pill>}
                   <Pill>{a.audience}</Pill>
                   <Pill tone="blue">{a.lang}</Pill>
-                  <span style={sx('font-size:12px;color:#5B635E;margin-left:auto')}>{a.from} · {a.date}</span>
+                  <span style={sx('font-size:12px;color:var(--muted);margin-left:auto')}>{a.from} · {a.date}</span>
                 </div>
                 <div style={sx('font-weight:600;font-size:15px')}>{a.title}</div>
-                <div style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#3F4642')}>
+                <div style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--text-2)')}>
                   <Bar pct={pct} width={140} />
                   <span>{a.acked} of {a.sent} {a.important ? 'acknowledged' : 'read'} ({pct}%)</span>
                   {a.important && missing > 0 && (
                     a.reminders > 0
-                      ? <span role="status" style={sx('margin-left:auto;font-weight:600;color:#166534')}>✓ Reminder sent to {missing} {missing === 1 ? 'person' : 'people'}</span>
-                      : <button onClick={() => store.remind(a.id)} style={sx('margin-left:auto;background:none;border:none;color:#15803D;font-weight:600;font-size:13px;min-height:36px')}>Remind the {missing} who haven’t</button>
+                      ? <span role="status" style={sx('margin-left:auto;font-weight:600;color:var(--green-text)')}>✓ Reminder sent to {missing} {missing === 1 ? 'person' : 'people'}</span>
+                      : <button onClick={() => store.remind(a.id)} style={sx('margin-left:auto;background:none;border:none;color:var(--green-text);font-weight:600;font-size:13px;min-height:36px')}>Remind the {missing} who haven’t</button>
                   )}
                 </div>
               </div>

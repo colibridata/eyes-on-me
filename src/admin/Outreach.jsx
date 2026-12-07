@@ -27,11 +27,11 @@ export default function Outreach() {
       {queue.length > 0 && (
         <Card title="Follow-up queue" sub="People who opted in and haven't been contacted yet" right={<Pill tone="amber">{queue.length} waiting</Pill>}>
           {queue.map((s) => (
-            <div key={s.id} style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;background:#F8F9F7;border-radius:14px')}>
+            <div key={s.id} style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;background:var(--surface-2);border-radius:14px')}>
               <Pill tone={OUTCOME_TONE[s.outcome]}>{s.outcome}</Pill>
               <div style={sx('flex:1;min-width:200px')}>
                 <div style={sx('font-weight:600;font-size:14px')}>{s.contact} · ZIP {s.zip}</div>
-                <div style={sx('font-size:12px;color:#5B635E;margin-top:2px')}>Shared by {s.by.join(' & ')} · {s.date}, {s.time}</div>
+                <div style={sx('font-size:12px;color:var(--muted);margin-top:2px')}>Shared by {s.by.join(' & ')} · {s.date}, {s.time}</div>
               </div>
               <Button variant="dark" onClick={() => setAssigned({ ...assigned, [s.id]: true })}>Assign to regional leader</Button>
             </div>
@@ -49,12 +49,12 @@ export default function Outreach() {
           minWidth={820}
           empty="No shares match these filters."
           columns={[
-            { key: 'date', label: 'When', render: (s) => <div><div style={sx('font-weight:600')}>{s.date}</div><div style={sx('font-size:12px;color:#6B736E')}>{s.time}</div></div> },
-            { key: 'by', label: 'Shared by', render: (s) => <div>{s.by.join(' & ')}{s.by.length > 1 && <div style={sx('font-size:12px;color:#6B736E')}>Counted once · credits both</div>}</div> },
+            { key: 'date', label: 'When', render: (s) => <div><div style={sx('font-weight:600')}>{s.date}</div><div style={sx('font-size:12px;color:var(--muted)')}>{s.time}</div></div> },
+            { key: 'by', label: 'Shared by', render: (s) => <div>{s.by.join(' & ')}{s.by.length > 1 && <div style={sx('font-size:12px;color:var(--muted)')}>Counted once · credits both</div>}</div> },
             { key: 'outcome', label: 'Outcome', render: (s) => <Pill tone={OUTCOME_TONE[s.outcome]}>{s.outcome}</Pill> },
             { key: 'contact', label: 'Contact' },
-            { key: 'zip', label: 'ZIP', render: (s) => <div>{s.zip}<div style={sx('font-size:12px;color:#6B736E')}>{REGION_NAME[s.region]}</div></div> },
-            { key: 'status', label: 'Follow-up', render: (s) => (s.status === '—' ? <span style={sx('color:#6B736E')}>—</span> : <Pill tone={FOLLOW_TONE[s.status] || 'blue'}>{s.status}</Pill>) },
+            { key: 'zip', label: 'ZIP', render: (s) => <div>{s.zip}<div style={sx('font-size:12px;color:var(--muted)')}>{REGION_NAME[s.region]}</div></div> },
+            { key: 'status', label: 'Follow-up', render: (s) => (s.status === '—' ? <span style={sx('color:var(--muted)')}>—</span> : <Pill tone={FOLLOW_TONE[s.status] || 'blue'}>{s.status}</Pill>) },
           ]}
         />
       </Card>
