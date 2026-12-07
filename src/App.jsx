@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import MemberApp from './screens/MemberApp.jsx';
 import Chat from './screens/Chat.jsx';
-import Dashboard from './screens/Dashboard.jsx';
+import AdminShell from './admin/AdminShell.jsx';
 
 const VIEWS = [
   { id: 'member', label: 'Member app', hash: '#/' },
@@ -9,18 +9,18 @@ const VIEWS = [
   { id: 'admin', label: 'Leadership dashboard', hash: '#/admin' },
 ];
 
-function viewFromHash() {
-  const h = window.location.hash;
-  if (h.startsWith('#/chat')) return 'chat';
-  if (h.startsWith('#/admin')) return 'admin';
-  return 'member';
+function parseHash() {
+  const parts = window.location.hash.replace(/^#\/?/, '').split('/');
+  if (parts[0] === 'chat') return { view: 'chat' };
+  if (parts[0] === 'admin') return { view: 'admin', sub: parts[1] || '' };
+  return { view: 'member' };
 }
 
 export default function App() {
-  const [view, setView] = useState(viewFromHash);
+  const [route, setRoute] = useState(parseHash);
 
   useEffect(() => {
-    const onHash = () => setView(viewFromHash());
+    const onHash = () => { setRoute(parseHash()); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -29,16 +29,14 @@ export default function App() {
     <div className="shell">
       <nav className="switcher" aria-label="Demo screens">
         {VIEWS.map((v) => (
-          <a key={v.id} href={v.hash} aria-current={view === v.id ? 'page' : undefined}>
-            {v.label}
-          </a>
+          <a key={v.id} href={v.hash} aria-current={route.view === v.id ? 'page' : undefined}>{v.label}</a>
         ))}
       </nav>
-      {view === 'admin' ? (
-        <Dashboard />
+      {route.view === 'admin' ? (
+        <AdminShell slug={route.sub} />
       ) : (
         <div className="phone-stage">
-          <div className="phone">{view === 'chat' ? <Chat /> : <MemberApp />}</div>
+          <div className="phone">{route.view === 'chat' ? <Chat /> : <MemberApp />}</div>
         </div>
       )}
     </div>

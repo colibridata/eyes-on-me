@@ -1,20 +1,13 @@
 import { useMemo, useState } from 'react';
 import { sx } from '../sx.js';
+import { REGIONS, REGION_NAME } from './data.js';
 
 const H = "font-family:'Plus Jakarta Sans',Inter,sans-serif;";
 const CARD = 'background:#FFFFFF;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(15,19,17,0.04),0 6px 20px rgba(15,19,17,0.04);';
 const H2 = H + 'margin:0;font-weight:700;font-size:18px';
 const SUB = 'font-size:13px;color:#5B635E;margin-top:4px';
 
-const NAV = ['Reports', 'Members', 'Outreach', 'Discipleship', 'Training & initiation', 'Events', 'Announcements', 'Settings'];
 
-const REGIONS = [
-  { id: 'east', name: 'East Houston', leader: 'R. Alvarez', members: 64, w: 0.40 },
-  { id: 'sw', name: 'Southwest', leader: 'T. Moore', members: 41, w: 0.27 },
-  { id: 'el', name: 'El Paso', leader: 'M. Ortiz', members: 17, w: 0.18 },
-  { id: 'bk', name: 'Brookshire', leader: 'L. Garza', members: 22, w: 0.15 },
-];
-const REGION_NAME = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
 
 const PERIODS = {
   d30: { label: 'Last 30 days', n: 30, base: 7, short: '30 days', vs: 'vs prior 30 days', note: 'Daily totals', scale: 1 / 12 },
@@ -95,7 +88,7 @@ function buildData(period, region, sort) {
   return { pd, curPts: pts(cp), prevPts: pts(xy(prev)), areaD: 'M0,200 ' + cp.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ') + ' L600,200 Z', top, xLabels, total, kpis, rb, zips, people };
 }
 
-export default function Dashboard() {
+export default function Reports() {
   const [period, setPeriod] = useState('year');
   const [region, setRegion] = useState('all');
   const [sort, setSort] = useState('shares');
@@ -118,21 +111,7 @@ export default function Dashboard() {
   const THC = 'padding:10px 8px;border-bottom:1px solid #E3E6E1;font-weight:600';
 
   return (
-    <div style={sx('display:flex;flex-wrap:wrap;background:#F5F6F3;color:#0F1311;flex:1')}>
-      <nav aria-label="Leadership" style={sx('flex:1 1 220px;max-width:248px;background:#0F1311;color:#FFFFFF;padding:28px 16px;display:flex;flex-direction:column;gap:4px')}>
-        <div style={sx('display:flex;align-items:center;gap:12px;padding:0 8px 28px')}>
-          <img src="/crest.png" alt="Disciple the Streets crest" style={sx('width:40px;height:40px;border-radius:12px;object-fit:cover;flex-shrink:0')} />
-          <div style={sx(H + 'font-weight:700;font-size:15px;line-height:1.2')}>Disciple the Streets<br /><span style={sx('font-weight:500;color:#A3ABA6;font-size:13px')}>Leadership</span></div>
-        </div>
-        {NAV.map((l, i) => (
-          <a key={l} href="#/admin" onClick={(e) => e.preventDefault()} aria-current={i === 0 ? 'page' : undefined} style={sx('display:block;text-decoration:none;padding:11px 12px;border-radius:12px;font-size:14px;font-weight:500;' + (i === 0 ? 'background:#1F2A24;color:#86EFAC;font-weight:600' : 'color:#C9CFCB'))}>{l}</a>
-        ))}
-        <div style={sx('margin-top:auto;padding:16px 10px 0;display:flex;align-items:center;gap:10px')}>
-          <div style={sx('width:36px;height:36px;border-radius:999px;background:#1F2A24;color:#86EFAC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px')}>JC</div>
-          <div style={sx('font-size:13px;line-height:1.35')}><div style={sx('font-weight:600')}>Executive</div><div style={sx('color:#A3ABA6')}>All regions</div></div>
-        </div>
-      </nav>
-
+    <>
       <main style={sx('flex:999 1 560px;min-width:0;padding:32px clamp(16px,3vw,36px) 48px;display:flex;flex-direction:column;gap:24px')}>
         <div style={sx('display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px')}>
           <div style={sx('flex:1;min-width:240px')}>
@@ -345,6 +324,6 @@ export default function Dashboard() {
           )}
         </section>
       </main>
-    </div>
+    </>
   );
 }
