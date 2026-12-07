@@ -79,7 +79,7 @@ export default function Members() {
   const approve = (id) => setMembers(members.map((m) => (m.id === id ? { ...m, status: 'In training' } : m)));
 
   return (
-    <Page title="Members" actions={<><Button>Import from GroupMe</Button><Button variant="primary" onClick={() => setAdding(true)}>Add member</Button></>}>
+    <Page title="Members" actions={<Button variant="primary" onClick={() => setAdding(true)}>Add member</Button>}>
       {toast && <div role="status" className="screen-in" style={sx('background:var(--tint-green);color:var(--green-text);border-radius:14px;padding:12px 16px;font-size:14px;font-weight:600')}>✓ {toast}</div>}
       <Row>
         <Stat label="Active members" value={counts('Active')} note="DTS + LDTS, initiated" />

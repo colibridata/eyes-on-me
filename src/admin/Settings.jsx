@@ -25,7 +25,7 @@ const GROUP_RULES = [
 
 export default function Settings() {
   const [perms, setPerms] = useState(PERMS.map(([, v]) => v.map(Boolean)));
-  const [ints, setInts] = useState({ nexus: true, sms: true, groupme: false, email: true });
+  const [ints, setInts] = useState({ nexus: true, sms: true, email: true });
   const [saved, setSaved] = useState(false);
 
   const flip = (r, c) => { setPerms(perms.map((row, i) => (i !== r ? row : row.map((v, j) => (j === c ? !v : v))))); setSaved(false); };
@@ -49,7 +49,6 @@ export default function Settings() {
             ['nexus', 'Nexus', 'Sync members and giving'],
             ['sms', 'SMS follow-up', 'Texts people who opt in after a share'],
             ['email', 'Monthly report email', 'Sends the PDF to leadership on the 1st'],
-            ['groupme', 'GroupMe import', 'One-time import of old group history'],
           ].map(([k, l, n]) => (
             <div key={k} style={sx('display:flex;align-items:center;gap:12px;padding:6px 0')}>
               <div style={sx('flex:1')}><div style={sx('font-size:14px;font-weight:600')}>{l}</div><div style={sx('font-size:12px;color:var(--muted)')}>{n}</div></div>

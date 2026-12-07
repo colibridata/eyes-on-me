@@ -61,5 +61,5 @@ Alerts live inside the web app. **No phone push notifications and no text messag
 ## Other items for the real build
 - Sign-in (Supabase Auth, phone or email) and a `profiles` row created by trigger for each new user.
 - Replace every sample-data array in `src/admin/data.js` and `src/store.jsx` with Supabase queries.
-- Make the placeholder buttons work: Add member, Import from GroupMe, Export CSV/PDF, Download QR poster, Schedule monthly report.
+- Make the placeholder buttons work: Add member (save to the database), Export CSV/PDF, Download QR poster, Schedule monthly report.
 - A member profile and settings screen in the member app (language, SMS follow-up consent, shirt size).
