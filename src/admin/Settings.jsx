@@ -25,7 +25,7 @@ const GROUP_RULES = [
 
 export default function Settings() {
   const [perms, setPerms] = useState(PERMS.map(([, v]) => v.map(Boolean)));
-  const [ints, setInts] = useState({ nexus: true, sms: true, email: true });
+  const [ints, setInts] = useState({ nexus: false, sms: true, email: true });
   const [saved, setSaved] = useState(false);
 
   const flip = (r, c) => { setPerms(perms.map((row, i) => (i !== r ? row : row.map((v, j) => (j === c ? !v : v))))); setSaved(false); };
@@ -46,7 +46,7 @@ export default function Settings() {
         </Card>
         <Card title="Integrations" style="flex:1 1 320px">
           {[
-            ['nexus', 'Nexus', 'Sync members and giving'],
+            ['nexus', 'Nexus CRM', 'Pending discovery with Rod: exact product, access and what syncs'],
             ['sms', 'SMS follow-up', 'Texts people who opt in after a share'],
             ['email', 'Monthly report email', 'Sends the PDF to leadership on the 1st'],
           ].map(([k, l, n]) => (

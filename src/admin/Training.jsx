@@ -7,14 +7,14 @@ export default function Training() {
   const [cohortId, setCohortId] = useState('c1');
   const [roster, setRoster] = useState(INITIATION);
   const cohort = COHORTS.find((c) => c.id === cohortId);
-  const ready = roster.filter((r) => r.covenant && r.shirt !== '—' && r.paid).length;
+  const ready = roster.filter((r) => r.covenant && r.shirt !== '—' && r.approved).length;
 
   return (
     <Page title="Training & initiation" eyebrow="Sample data · Entry-level training" actions={<><Button>Trainer rotation</Button><Button variant="primary">New cohort</Button></>}>
       <Row>
         <Stat label="Active cohort" value={COHORTS[0].enrolled} note="Winter 2027 · enrolled" />
         <Stat label="Graduating" value={COHORTS[1].roster.filter((r) => r[1] >= 10).length} note="Fall 2026 · all 10 sessions" />
-        <Stat label="Initiation ready" value={`${ready}/${roster.length}`} note="Covenant, shirt size and fee" />
+        <Stat label="Initiation ready" value={`${ready}/${roster.length}`} note="Covenant, shirt size, leadership approval" />
         <Stat label="Trainers in rotation" value="6" note="Session 8 needs a backup" />
       </Row>
 
@@ -63,9 +63,9 @@ export default function Training() {
               { key: 'name', label: 'Graduate', tdStyle: 'font-weight:600' },
               { key: 'covenant', label: 'Covenant', render: (r) => (r.covenant ? <Pill tone="green">Signed</Pill> : <Pill tone="amber">Not signed</Pill>) },
               { key: 'shirt', label: 'Shirt', render: (r) => (r.shirt === '—' ? <Pill tone="amber">Missing</Pill> : r.shirt) },
-              { key: 'paid', label: 'Fee', render: (r) => (r.paid ? <Pill tone="green">Paid</Pill> : <Pill tone="amber">Unpaid</Pill>) },
-              { key: 'x', label: '', render: (r) => (!r.covenant || r.shirt === '—' || !r.paid
-                ? <Button onClick={() => setRoster(roster.map((x) => (x.name === r.name ? { ...x, covenant: true, paid: true, shirt: x.shirt === '—' ? 'M' : x.shirt } : x)))}>Mark complete</Button>
+              { key: 'approved', label: 'Leadership', render: (r) => (r.approved ? <Pill tone="green">Approved</Pill> : <Pill tone="amber">Pending</Pill>) },
+              { key: 'x', label: '', render: (r) => (!r.covenant || r.shirt === '—' || !r.approved
+                ? <Button onClick={() => setRoster(roster.map((x) => (x.name === r.name ? { ...x, covenant: true, approved: true, shirt: x.shirt === '—' ? 'M' : x.shirt } : x)))}>Mark complete</Button>
                 : <span style={sx('color:var(--green-text);font-weight:600;font-size:13px')}>✓ Ready</span>) },
             ]}
           />

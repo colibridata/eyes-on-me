@@ -61,11 +61,11 @@ export const COHORTS = [
 export const SESSIONS = ['Why we go', 'Your story', 'The Three Circles', 'Prayer walking', 'Hard questions', 'Follow-up', 'Paul & Timothy', 'Street safety', 'Spirit-led', 'Commissioning'];
 
 export const INITIATION = [
-  { name: 'Brianna Lopez', covenant: true, shirt: 'S', paid: true },
-  { name: 'Chris Hall', covenant: true, shirt: 'XL', paid: true },
-  { name: 'Marco P.', covenant: true, shirt: 'M', paid: false },
-  { name: 'Tina R.', covenant: true, shirt: '—', paid: true },
-  { name: 'Jay S.', covenant: false, shirt: 'L', paid: false },
+  { name: 'Brianna Lopez', covenant: true, shirt: 'S', approved: true },
+  { name: 'Chris Hall', covenant: true, shirt: 'XL', approved: true },
+  { name: 'Marco P.', covenant: true, shirt: 'M', approved: false },
+  { name: 'Tina R.', covenant: true, shirt: '—', approved: true },
+  { name: 'Jay S.', covenant: false, shirt: 'L', approved: false },
 ];
 
 export const EVENTS = [
