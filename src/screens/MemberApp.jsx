@@ -1,0 +1,326 @@
+import { useState } from 'react';
+import { sx, HEAD, CARD_SHADOW } from '../sx.js';
+
+const CARD = 'background:#FFFFFF;border-radius:20px;padding:16px;' + CARD_SHADOW;
+const EYEBROW = 'font-size:11px;font-weight:600;letter-spacing:1px;color:#6FD39A;text-transform:uppercase';
+
+const T = {
+  es: {
+    title: 'Discipula las Calles', welcome: 'Bienvenido, Marcus', sharesMonth: 'Evangelismos este mes', timothys: 'Timoteos', training: 'Capacitación',
+    logShare: 'Registrar evangelismo', daily: 'Ánimo diario', important: 'Importante', ack: 'Confirmar lectura', acked: 'Confirmado',
+    upNext: 'Próximo', outcome: 'Resultado', identified: 'Con contacto', anonymous: 'Anónimo', first: 'Nombre', last: 'Apellido',
+    phone: 'Teléfono', homeZip: 'Código postal (casa)', anonNote: 'Se cuenta el encuentro sin guardar datos personales.',
+    with: '¿Quién compartió?', followUp: 'Aceptó seguimiento por SMS', save: 'Guardar', logged: '¡Registrado!', done: 'Listo',
+    discipleship: 'Discipulado', yourPaul: 'Tu Pablo', paulCadence: 'Reunión semanal · jueves', yourTimothys: 'Tus Timoteos',
+    logCheckin: 'Registrar reunión', weekRule: 'Dos reuniones en una semana cuentan como dos reuniones pero una semana completada.',
+    entryTraining: 'Capacitación inicial', trainers: 'Instructor', active: 'Activo', of10: 'de 10 sesiones únicas completadas',
+    nextSession: 'Próxima sesión', eitherDay: 'Lun 11 ene o jue 14 ene, 7 PM. Asistir a cualquiera cuenta como una sesión.',
+    gradRule: 'La graduación no activa la membresía. La iniciación trimestral sí.', events: 'Eventos',
+    home: 'Inicio', share: 'Compartir', disciple: 'Discipular', trainingTab: 'Clases',
+  },
+  en: {
+    title: 'Disciple the Streets', welcome: 'Welcome back, Marcus', sharesMonth: 'Gospel shares this month', timothys: 'Timothys', training: 'Training',
+    logShare: 'Log a gospel share', daily: 'Daily encouragement', important: 'Important', ack: 'Acknowledge', acked: 'Acknowledged',
+    upNext: 'Up next', outcome: 'Outcome', identified: 'With contact', anonymous: 'Anonymous', first: 'First name', last: 'Last name',
+    phone: 'Phone', homeZip: 'Home ZIP', anonNote: 'The encounter still counts — no personal details are stored.',
+    with: 'Who shared?', followUp: 'Opted in to SMS follow-up', save: 'Save share', logged: 'Logged!', done: 'Done',
+    discipleship: 'Discipleship', yourPaul: 'Your Paul', paulCadence: 'Weekly check-in · Thursdays', yourTimothys: 'Your Timothys',
+    logCheckin: 'Log check-in', weekRule: 'Two meetings in one week count as two meetings but one completed week.',
+    entryTraining: 'Entry-Level Training', trainers: 'Trainer', active: 'Active', of10: 'of 10 unique sessions complete',
+    nextSession: 'Next session', eitherDay: 'Mon Jan 11 or Thu Jan 14, 7 PM. Attending either (or both) is one session credit.',
+    gradRule: 'Graduation does not activate membership. The quarterly initiation does.', events: 'Events',
+    home: 'Home', share: 'Share', disciple: 'Disciple', trainingTab: 'Training',
+  },
+};
+
+const OUTCOMES = [
+  { id: 'red', color: '#DC2626', en: 'Declined', es: 'Rechazó' },
+  { id: 'yellow', color: '#EAB308', en: 'Interested', es: 'Interesado' },
+  { id: 'green', color: '#16A34A', en: 'Profession of faith', es: 'Profesión de fe' },
+  { id: 'blue', color: '#2563EB', en: 'Already a Christian', es: 'Ya es cristiano' },
+  { id: 'gray', color: '#9CA3AF', en: 'Undisclosed', es: 'No reveló' },
+];
+
+const INPUT = 'border:1px solid #D6D6D6;border-radius:10px;padding:10px;font-size:14px;width:100%';
+const LABEL = 'font-size:12px;color:#4A4A4A;display:flex;flex-direction:column;gap:4px';
+
+export default function MemberApp() {
+  const [screen, setScreen] = useState('home');
+  const [lang, setLang] = useState('en');
+  const [shares, setShares] = useState(7);
+  const [outcome, setOutcome] = useState('green');
+  const [anon, setAnon] = useState(false);
+  const [partner, setPartner] = useState(true);
+  const [submitted, setSubmitted] = useState(false);
+  const [acked, setAcked] = useState(false);
+  const [checked, setChecked] = useState({});
+  const [tims, setTims] = useState([
+    { id: 1, name: 'Jordan Reyes', initials: 'JR', weeks: 4, meetings: 5, done: false },
+    { id: 2, name: 'Kevin T.', initials: 'KT', weeks: 9, meetings: 11, done: true },
+  ]);
+
+  const es = lang === 'es';
+  const t = T[lang];
+  const go = (s) => () => { setScreen(s); setSubmitted(false); };
+  const navColor = (id) => (screen === id ? '#15803D' : '#767676');
+  const seg = (on) => sx('flex:1;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;min-height:40px;' +
+    (on ? 'background:#FFFFFF;color:#0B0B0B;box-shadow:0 1px 2px rgba(0,0,0,0.12)' : 'background:transparent;color:#6B6B6B'));
+
+  const events = [
+    { id: 'pw', dow: es ? 'SÁB' : 'SAT', day: 5, name: 'Prayer Walk — Denver Harbor', meta: '9:00 AM · 2 hrs service' },
+    { id: 'gb', dow: es ? 'SÁB' : 'SAT', day: 12, name: 'Gospel Blitz — Ferrum Park', meta: '10:00 AM · 3 hrs service' },
+    { id: 'in', dow: es ? 'DOM' : 'SUN', day: 20, name: 'Winter Initiation Ceremony', meta: '4:00 PM · God’s Point' },
+  ];
+
+  const logCheckin = (id) => setTims((list) => list.map((x) => (x.id !== id ? x : { ...x, meetings: x.meetings + 1, weeks: x.done ? x.weeks : x.weeks + 1, done: true })));
+
+  return (
+    <div style={sx('flex:1;display:flex;flex-direction:column;min-height:0;background:#F5F6F3')}>
+      {/* Header */}
+      <div style={sx('background:#0B0B0B;color:#FFFFFF;padding:18px 20px 14px;display:flex;align-items:center;gap:12px')}>
+        <img src="/crest.png" alt="Disciple the Streets crest" style={sx('width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid #2A2A2A;flex-shrink:0')} />
+        <div style={sx('flex:1;min-width:0')}>
+          <div style={sx(HEAD + 'font-size:18px;line-height:1.1')}>{t.title}</div>
+          <div style={sx('font-size:12px;color:#BDBDBD;margin-top:2px')}>Marcus R. · DTS · East Houston</div>
+        </div>
+        <button onClick={() => setLang(es ? 'en' : 'es')} aria-label="Switch language" style={sx('background:#1F1F1F;color:#FFFFFF;border:1px solid #3A3A3A;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600;min-height:36px')}>
+          {es ? 'ES · EN' : 'EN · ES'}
+        </button>
+      </div>
+
+      {/* Scroll area */}
+      <div key={screen + String(submitted)} className="screen-in" style={sx('flex:1;overflow-y:auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px')}>
+        {screen === 'home' && (
+          <>
+            <div style={sx('background:#000000;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px')}>
+              <img src="/crest-full.png" alt="Disciple the Streets crest" style={sx('width:220px;height:auto')} />
+              <div style={sx(HEAD + 'color:#FFFFFF;font-size:18px')}>{t.welcome}</div>
+            </div>
+            <div style={sx('display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px')}>
+              {[[shares, t.sharesMonth, '#15803D'], [2, t.timothys], ['6/10', t.training]].map(([v, l, c], i) => (
+                <div key={i} style={sx('background:#FFFFFF;border-radius:14px;padding:14px 12px;' + CARD_SHADOW)}>
+                  <div style={sx(HEAD + 'font-size:26px;' + (c ? 'color:' + c : ''))}>{v}</div>
+                  <div style={sx('font-size:11px;color:#4A4A4A;margin-top:2px;line-height:1.3')}>{l}</div>
+                </div>
+              ))}
+            </div>
+            <button onClick={go('share')} style={sx('background:#15803D;color:#FFFFFF;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px')}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              {t.logShare}
+            </button>
+            <div style={sx('background:#0B0B0B;color:#FFFFFF;border-radius:20px;padding:18px')}>
+              <div style={sx(EYEBROW)}>{t.daily}</div>
+              <div style={sx('font-style:italic;font-weight:500;font-size:17px;line-height:1.45;margin-top:8px')}>“Go ye therefore, and teach all nations…”</div>
+              <div style={sx('font-size:12px;color:#BDBDBD;margin-top:6px')}>Matthew 28:19 (KJV)</div>
+            </div>
+            <div style={sx(CARD + 'display:flex;flex-direction:column;gap:10px')}>
+              <div style={sx('display:flex;align-items:center;gap:8px')}>
+                <span style={sx('background:#FDECC8;color:#7A4B00;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px')}>{t.important}</span>
+                <span style={sx('font-size:12px;color:#6B6B6B')}>Regional leaders · Nov 28</span>
+              </div>
+              <div style={sx('font-weight:600;font-size:15px')}>Winter initiation: white shirt sizes due Friday</div>
+              <div style={sx('font-size:13px;color:#4A4A4A;line-height:1.45')}>Graduates of the fall cohort — confirm your size in your profile so we can order.</div>
+              {acked ? (
+                <div style={sx('font-size:13px;color:#15803D;font-weight:600')}>✓ {t.acked}</div>
+              ) : (
+                <button onClick={() => setAcked(true)} style={sx('align-self:flex-start;background:#FFFFFF;border:1.5px solid #0B0B0B;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;min-height:44px')}>{t.ack}</button>
+              )}
+            </div>
+            <div style={sx(HEAD + 'font-size:15px;margin-top:4px')}>{t.upNext}</div>
+            <a href="#/" onClick={(e) => { e.preventDefault(); setScreen('events'); }} style={sx('text-decoration:none;color:#0B0B0B;background:#FFFFFF;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;' + CARD_SHADOW)}>
+              <DateChip dow={es ? 'SÁB' : 'SAT'} day={5} />
+              <div style={sx('flex:1')}>
+                <div style={sx('font-weight:600;font-size:14px')}>Prayer Walk — Denver Harbor</div>
+                <div style={sx('font-size:12px;color:#6B6B6B;margin-top:2px')}>9:00 AM · 14 going</div>
+              </div>
+            </a>
+          </>
+        )}
+
+        {screen === 'share' && !submitted && (
+          <>
+            <div style={sx(HEAD + 'font-size:22px')}>{t.logShare}</div>
+            <div style={sx(CARD + 'display:flex;flex-direction:column;gap:12px')}>
+              <div style={sx('font-size:13px;font-weight:600')}>{t.outcome}</div>
+              <div style={sx('display:flex;flex-direction:column;gap:8px')}>
+                {OUTCOMES.map((o) => {
+                  const sel = outcome === o.id;
+                  return (
+                    <button key={o.id} onClick={() => setOutcome(o.id)} aria-pressed={sel} style={sx('display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:500;min-height:48px;color:#0B0B0B;' + (sel ? 'background:#E8F5EC;border:2px solid #15803D' : 'background:#FFFFFF;border:1px solid #D6D6D6'))}>
+                      <span style={sx('width:14px;height:14px;border-radius:999px;flex-shrink:0;background:' + o.color)} />
+                      <span style={sx('flex:1;text-align:left')}>{es ? o.es : o.en}</span>
+                      <span style={sx('font-size:12px;color:#15803D;font-weight:700')}>{sel ? '✓' : ''}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div style={sx(CARD + 'display:flex;flex-direction:column;gap:12px')}>
+              <div style={sx('display:flex;gap:6px;background:#F0F0F0;border-radius:10px;padding:4px')}>
+                <button onClick={() => setAnon(false)} style={seg(!anon)}>{t.identified}</button>
+                <button onClick={() => setAnon(true)} style={seg(anon)}>{t.anonymous}</button>
+              </div>
+              {anon ? (
+                <div style={sx('font-size:13px;color:#4A4A4A;line-height:1.45')}>{t.anonNote}</div>
+              ) : (
+                <div style={sx('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px')}>
+                  <label style={sx(LABEL)}>{t.first}<input placeholder="Jordan" style={sx(INPUT)} /></label>
+                  <label style={sx(LABEL)}>{t.last}<input placeholder="Reyes" style={sx(INPUT)} /></label>
+                  <label style={sx(LABEL)}>{t.phone}<input placeholder="(713) 555-0142" inputMode="tel" style={sx(INPUT)} /></label>
+                  <label style={sx(LABEL)}>{t.homeZip}<input placeholder="77020" inputMode="numeric" style={sx(INPUT)} /></label>
+                </div>
+              )}
+            </div>
+            <div style={sx(CARD + 'display:flex;flex-direction:column;gap:10px')}>
+              <div style={sx('font-size:13px;font-weight:600')}>{t.with}</div>
+              <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
+                <span style={sx('background:#0B0B0B;color:#FFFFFF;border-radius:999px;padding:8px 12px;font-size:13px')}>Marcus R. (you)</span>
+                <button onClick={() => setPartner(!partner)} aria-pressed={partner} style={sx('border-radius:999px;padding:8px 12px;font-size:13px;min-height:36px;' + (partner ? 'background:#0B0B0B;color:#FFFFFF;border:1px solid #0B0B0B' : 'background:#FFFFFF;color:#4A4A4A;border:1px dashed #9A9A9A'))}>Andre W.</button>
+              </div>
+              <label style={sx('display:flex;align-items:center;gap:10px;font-size:13px;min-height:44px')}>
+                <input type="checkbox" defaultChecked style={sx('width:20px;height:20px;accent-color:#0B0B0B')} />{t.followUp}
+              </label>
+            </div>
+            <button onClick={() => { setSubmitted(true); setShares(shares + 1); }} style={sx('background:#15803D;color:#FFFFFF;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:600;min-height:54px')}>{t.save}</button>
+          </>
+        )}
+
+        {screen === 'share' && submitted && (
+          <div style={sx('background:#FFFFFF;border-radius:20px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;margin-top:30px;' + CARD_SHADOW)}>
+            <div style={sx('width:64px;height:64px;border-radius:999px;background:#15803D;display:flex;align-items:center;justify-content:center')}>
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            </div>
+            <div style={sx(HEAD + 'font-size:22px')}>{t.logged}</div>
+            <div style={sx('font-size:14px;color:#4A4A4A;line-height:1.5')}>
+              {partner
+                ? (es ? 'Cuenta una vez para el ministerio y acredita a Marcus y a Andre.' : 'Counts once for the ministry and credits both you and Andre.')
+                : (es ? 'Cuenta una vez y se acredita a ti.' : 'Counts once and is credited to you.')}
+            </div>
+            <button onClick={go('home')} style={sx('background:#0B0B0B;color:#FFFFFF;border:none;border-radius:12px;padding:14px 22px;font-size:15px;font-weight:600;min-height:48px;margin-top:6px')}>{t.done}</button>
+          </div>
+        )}
+
+        {screen === 'disciple' && (
+          <>
+            <div style={sx(HEAD + 'font-size:22px')}>{t.discipleship}</div>
+            <div style={sx('background:#0B0B0B;color:#FFFFFF;border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center')}>
+              <div style={sx('width:44px;height:44px;border-radius:999px;background:#2A2A2A;display:flex;align-items:center;justify-content:center;font-weight:600')}>AW</div>
+              <div style={sx('flex:1')}>
+                <div style={sx(EYEBROW)}>{t.yourPaul}</div>
+                <div style={sx('font-weight:600;font-size:15px;margin-top:2px')}>Andre W.</div>
+                <div style={sx('font-size:12px;color:#BDBDBD')}>{t.paulCadence}</div>
+              </div>
+            </div>
+            <div style={sx(HEAD + 'font-size:15px')}>{t.yourTimothys}</div>
+            {tims.map((tm) => (
+              <div key={tm.id} style={sx(CARD + 'display:flex;flex-direction:column;gap:12px')}>
+                <div style={sx('display:flex;align-items:center;gap:12px')}>
+                  <div style={sx('width:40px;height:40px;border-radius:999px;background:#E8F5EC;color:#15803D;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px')}>{tm.initials}</div>
+                  <div style={sx('flex:1')}>
+                    <div style={sx('font-weight:600;font-size:15px')}>{tm.name}</div>
+                    <div style={sx('font-size:12px;color:#6B6B6B')}>{(es ? 'Semana ' : 'Week ') + (tm.weeks + 1) + (es ? ' de 15' : ' of 15')}</div>
+                  </div>
+                  <span style={sx('font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;' + (tm.done ? 'background:#E8F5EC;color:#15803D' : 'background:#FDF4E1;color:#7A4B00'))}>
+                    {tm.done ? (es ? 'Hecho esta semana' : 'Done this week') : (es ? 'Pendiente' : 'Due this week')}
+                  </span>
+                </div>
+                <div style={sx('height:8px;border-radius:999px;background:#EDEDED;overflow:hidden')}>
+                  <div style={{ ...sx('height:8px;background:#15803D;transition:width 0.3s ease'), width: Math.round((tm.weeks / 15) * 100) + '%' }} />
+                </div>
+                <div style={sx('display:flex;justify-content:space-between;font-size:12px;color:#4A4A4A')}>
+                  <span>{tm.weeks + (es ? ' semanas completadas' : ' weeks completed')}</span>
+                  <span>{tm.meetings + (es ? ' reuniones' : ' meetings')}</span>
+                </div>
+                <button onClick={() => logCheckin(tm.id)} style={sx('background:#FFFFFF;border:1.5px solid #15803D;color:#15803D;border-radius:10px;padding:10px;font-size:14px;font-weight:600;min-height:44px')}>{t.logCheckin}</button>
+              </div>
+            ))}
+            <div style={sx('font-size:12px;color:#6B6B6B;line-height:1.45;padding:0 4px')}>{t.weekRule}</div>
+          </>
+        )}
+
+        {screen === 'training' && (
+          <>
+            <div style={sx(HEAD + 'font-size:22px')}>{t.entryTraining}</div>
+            <div style={sx(CARD + 'display:flex;flex-direction:column;gap:12px')}>
+              <div style={sx('display:flex;justify-content:space-between;align-items:center')}>
+                <div>
+                  <div style={sx('font-weight:600;font-size:15px')}>Winter 2027 cohort</div>
+                  <div style={sx('font-size:12px;color:#6B6B6B')}>{t.trainers}: Luis G. · Backup: Tasha M.</div>
+                </div>
+                <span style={sx('background:#E8F5EC;color:#15803D;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px')}>{t.active}</span>
+              </div>
+              <div style={sx('display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px')}>
+                {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                  <div key={n} style={sx('height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;' +
+                    (n <= 6 ? 'background:#15803D;color:#FFFFFF;border:1px solid #15803D' : n === 7 ? 'background:#FFFFFF;color:#15803D;border:2px solid #15803D' : 'background:#F4F4F4;color:#767676;border:1px solid #E4E4E4'))}>{n}</div>
+                ))}
+              </div>
+              <div style={sx('font-size:13px;color:#4A4A4A')}>6 {t.of10}</div>
+            </div>
+            <div style={sx('background:#0B0B0B;color:#FFFFFF;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px')}>
+              <div style={sx(EYEBROW)}>{t.nextSession}</div>
+              <div style={sx('font-weight:600;font-size:16px')}>Session 7 · The Three Circles</div>
+              <div style={sx('font-size:13px;color:#BDBDBD;line-height:1.45')}>{t.eitherDay}</div>
+            </div>
+            <div style={sx('font-size:12px;color:#6B6B6B;line-height:1.45;padding:0 4px')}>{t.gradRule}</div>
+          </>
+        )}
+
+        {screen === 'events' && (
+          <>
+            <div style={sx(HEAD + 'font-size:22px')}>{t.events}</div>
+            {events.map((ev) => {
+              const c = checked[ev.id] || 0;
+              return (
+                <div key={ev.id} style={sx('background:#FFFFFF;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;' + CARD_SHADOW)}>
+                  <div style={sx('display:flex;gap:12px;align-items:center')}>
+                    <DateChip dow={ev.dow} day={ev.day} />
+                    <div style={sx('flex:1')}>
+                      <div style={sx('font-weight:600;font-size:14px')}>{ev.name}</div>
+                      <div style={sx('font-size:12px;color:#6B6B6B;margin-top:2px')}>{ev.meta}</div>
+                    </div>
+                  </div>
+                  <button onClick={() => setChecked({ ...checked, [ev.id]: c + 1 })} style={sx('border-radius:10px;padding:10px;font-size:14px;font-weight:600;min-height:44px;' + (c === 0 ? 'background:#0B0B0B;color:#FFFFFF;border:none' : 'background:#E8F5EC;color:#15803D;border:1px solid #D4D4D4'))}>
+                    {c === 0 ? (es ? 'Registrar llegada (QR)' : 'Check in (QR)') : (es ? '✓ Registrado' : '✓ Checked in')}
+                  </button>
+                  {c > 1 && (
+                    <div style={sx('font-size:12px;color:#7A4B00;background:#FDF4E1;border-radius:8px;padding:8px 10px')}>
+                      {es ? 'Ya registrado — la asistencia y las horas no se duplican.' : 'Already checked in — attendance and service hours are not duplicated.'}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </>
+        )}
+      </div>
+
+      {/* Bottom nav */}
+      <nav aria-label="App" style={sx('background:#FFFFFF;box-shadow:0 -4px 20px rgba(15,19,17,0.06);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 4px calc(18px + env(safe-area-inset-bottom))')}>
+        <NavBtn onClick={go('home')} color={navColor('home')} label={t.home} d={<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />} />
+        <NavBtn onClick={go('share')} color={navColor('share')} label={t.share} d={<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />} />
+        <NavBtn onClick={go('disciple')} color={navColor('disciple')} label={t.disciple} d={<><circle cx="9" cy="7" r="3" /><circle cx="17" cy="10" r="2.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 20c0-2.2 1.3-4 3-4s3 1.8 3 4" /></>} />
+        <NavBtn onClick={go('training')} color={navColor('training')} label={t.trainingTab} d={<><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z" /><path d="M18 8h2v12" /></>} />
+        <NavBtn onClick={go('events')} color={navColor('events')} label={t.events} d={<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>} />
+      </nav>
+    </div>
+  );
+}
+
+function DateChip({ dow, day }) {
+  return (
+    <div style={sx('width:48px;text-align:center;border-radius:10px;background:#EFEFEF;padding:6px 0;flex-shrink:0')}>
+      <div style={sx('font-size:10px;font-weight:600;color:#0B0B0B')}>{dow}</div>
+      <div style={sx(HEAD + 'font-size:20px')}>{day}</div>
+    </div>
+  );
+}
+
+function NavBtn({ onClick, color, label, d }) {
+  return (
+    <button onClick={onClick} style={{ ...sx('background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;min-height:48px'), color }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+      {label}
+    </button>
+  );
+}

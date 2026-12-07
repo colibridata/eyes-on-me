@@ -1,0 +1,11 @@
+{
+  "name": "Disciple the Streets",
+  "short_name": "DTS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F1311",
+  "theme_color": "#0F1311",
+  "icons": [
+    { "src": "/crest.png", "sizes": "320x320", "type": "image/png" }
+  ]
+}
