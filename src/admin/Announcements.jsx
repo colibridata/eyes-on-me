@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { sx } from '../sx.js';
 import { Page, Card, Pill, Button, Row, Field, INPUT, Toggle, Bar } from './ui.jsx';
-import { ANNOUNCEMENTS } from './data.js';
+import { useStore } from '../store.jsx';
 
 const AUDIENCES = ['Everyone', 'All initiated members', 'East Houston', 'Southwest', 'El Paso', 'Brookshire', 'Trainers', 'Regional leaders', 'Fall 2026 graduates'];
 
 export default function Announcements() {
-  const [list, setList] = useState(ANNOUNCEMENTS);
+  const store = useStore();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [audience, setAudience] = useState('Everyone');
@@ -17,8 +17,8 @@ export default function Announcements() {
 
   const send = () => {
     if (!title.trim()) return;
-    setList([{ id: 'n' + Date.now(), title, audience, from: 'You', date: 'Just now', important, sent: audience === 'Everyone' ? 168 : 40, acked: 0, lang: spanish ? 'EN + ES' : 'EN' }, ...list]);
-    setSentMsg(`Sent to ${audience}${sms ? ' by push and SMS' : ' by push'}.`);
+    store.publish({ title, body: body || 'Details to follow.', audience, important, lang: spanish ? 'EN + ES' : 'EN' });
+    setSentMsg(`Sent to ${audience}${sms ? ' by push and SMS' : ' by push'}. Open the member app to see it arrive.`);
     setTitle(''); setBody(''); setImportant(false);
   };
 
@@ -32,7 +32,7 @@ export default function Announcements() {
             <select style={INPUT} value={audience} onChange={(e) => setAudience(e.target.value)}>{AUDIENCES.map((a) => <option key={a}>{a}</option>)}</select>
           </Field>
           {[
-            ['Mark as important', 'Members must tap Acknowledge', important, setImportant],
+            ['Mark as important', 'Members see a banner until they tap Acknowledge', important, setImportant],
             ['Include Spanish version', 'Members see their chosen language', spanish, setSpanish],
             ['Also send as SMS', 'Only to members who opted in', sms, setSms],
           ].map(([l, n, v, set]) => (
@@ -42,12 +42,13 @@ export default function Announcements() {
             </div>
           ))}
           <Button variant="primary" onClick={send}>Send announcement</Button>
-          {sentMsg && <div role="status" style={sx('font-size:13px;color:#166534;font-weight:600')}>✓ {sentMsg}</div>}
+          {sentMsg && <div role="status" style={sx('font-size:13px;color:#166534;font-weight:600;line-height:1.45')}>✓ {sentMsg}</div>}
         </Card>
 
-        <Card title="Sent" sub="Who has read or acknowledged each one" style="flex:2 1 480px">
-          {list.map((a) => {
+        <Card title="Sent" sub="Who has read or acknowledged each one. Marcus R. (the member app demo) is in East Houston." style="flex:2 1 480px">
+          {store.list.map((a) => {
             const pct = Math.round((a.acked / a.sent) * 100);
+            const missing = a.sent - a.acked;
             return (
               <div key={a.id} className="screen-in" style={sx('display:flex;flex-direction:column;gap:8px;padding:16px;background:#F8F9F7;border-radius:14px')}>
                 <div style={sx('display:flex;flex-wrap:wrap;gap:6px;align-items:center')}>
@@ -57,10 +58,14 @@ export default function Announcements() {
                   <span style={sx('font-size:12px;color:#5B635E;margin-left:auto')}>{a.from} · {a.date}</span>
                 </div>
                 <div style={sx('font-weight:600;font-size:15px')}>{a.title}</div>
-                <div style={sx('display:flex;align-items:center;gap:10px;font-size:13px;color:#3F4642')}>
+                <div style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#3F4642')}>
                   <Bar pct={pct} width={140} />
                   <span>{a.acked} of {a.sent} {a.important ? 'acknowledged' : 'read'} ({pct}%)</span>
-                  {a.important && pct < 100 && a.sent > 0 && <button style={sx('margin-left:auto;background:none;border:none;color:#15803D;font-weight:600;font-size:13px;min-height:36px')}>Remind the rest</button>}
+                  {a.important && missing > 0 && (
+                    a.reminders > 0
+                      ? <span role="status" style={sx('margin-left:auto;font-weight:600;color:#166534')}>✓ Reminder sent to {missing} {missing === 1 ? 'person' : 'people'}</span>
+                      : <button onClick={() => store.remind(a.id)} style={sx('margin-left:auto;background:none;border:none;color:#15803D;font-weight:600;font-size:13px;min-height:36px')}>Remind the {missing} who haven’t</button>
+                  )}
                 </div>
               </div>
             );

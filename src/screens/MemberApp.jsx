@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { sx, HEAD, CARD_SHADOW } from '../sx.js';
+import { useStore, needsMe } from '../store.jsx';
 
 const CARD = 'background:#FFFFFF;border-radius:20px;padding:16px;' + CARD_SHADOW;
 const EYEBROW = 'font-size:11px;font-weight:600;letter-spacing:1px;color:#6FD39A;text-transform:uppercase';
@@ -17,6 +18,7 @@ const T = {
     nextSession: 'Próxima sesión', eitherDay: 'Lun 11 ene o jue 14 ene, 7 PM. Asistir a cualquiera cuenta como una sesión.',
     gradRule: 'La graduación no activa la membresía. La iniciación trimestral sí.', events: 'Eventos',
     home: 'Inicio', share: 'Compartir', disciple: 'Discipular', trainingTab: 'Clases',
+    inbox: 'Anuncios', notifications: 'Notificaciones', bannerOne: 'anuncio importante necesita tu respuesta', bannerMany: 'anuncios importantes necesitan tu respuesta', open: 'Abrir', allCaught: 'Estás al día. Los nuevos anuncios aparecerán aquí.', reminder: 'Recordatorio', newLabel: 'Nuevo', markRead: 'Marcar como leído', seeAll: 'Ver todos',
   },
   en: {
     title: 'Disciple the Streets', welcome: 'Welcome back, Marcus', sharesMonth: 'Gospel shares this month', timothys: 'Timothys', training: 'Training',
@@ -30,6 +32,7 @@ const T = {
     nextSession: 'Next session', eitherDay: 'Mon Jan 11 or Thu Jan 14, 7 PM. Attending either (or both) is one session credit.',
     gradRule: 'Graduation does not activate membership. The quarterly initiation does.', events: 'Events',
     home: 'Home', share: 'Share', disciple: 'Disciple', trainingTab: 'Training',
+    inbox: 'Announcements', notifications: 'Notifications', bannerOne: 'important announcement needs your response', bannerMany: 'important announcements need your response', open: 'Open', allCaught: 'You’re all caught up. New announcements will show up here.', reminder: 'Reminder', newLabel: 'New', markRead: 'Mark as read', seeAll: 'See all',
   },
 };
 
@@ -52,7 +55,7 @@ export default function MemberApp() {
   const [anon, setAnon] = useState(false);
   const [partner, setPartner] = useState(true);
   const [submitted, setSubmitted] = useState(false);
-  const [acked, setAcked] = useState(false);
+  const store = useStore();
   const [checked, setChecked] = useState({});
   const [tims, setTims] = useState([
     { id: 1, name: 'Jordan Reyes', initials: 'JR', weeks: 4, meetings: 5, done: false },
@@ -60,6 +63,10 @@ export default function MemberApp() {
   ]);
 
   const es = lang === 'es';
+  const mine = store.mine;
+  const unreadCount = mine.filter(needsMe).length;
+  const pending = mine.filter((a) => a.important && !a.ackedByMe);
+  const featured = pending[0] || mine[0];
   const t = T[lang];
   const go = (s) => () => { setScreen(s); setSubmitted(false); };
   const navColor = (id) => (screen === id ? '#15803D' : '#767676');
@@ -83,10 +90,22 @@ export default function MemberApp() {
           <div style={sx(HEAD + 'font-size:18px;line-height:1.1')}>{t.title}</div>
           <div style={sx('font-size:12px;color:#BDBDBD;margin-top:2px')}>Marcus R. · DTS · East Houston</div>
         </div>
+        <button onClick={go('inbox')} aria-label={`${t.notifications}${unreadCount ? ` (${unreadCount})` : ''}`} style={sx('position:relative;width:40px;height:40px;border-radius:999px;background:#1F1F1F;border:1px solid #3A3A3A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+          {unreadCount > 0 && <span key={unreadCount} className="pop" style={sx('position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #0B0B0B')}>{unreadCount}</span>}
+        </button>
         <button onClick={() => setLang(es ? 'en' : 'es')} aria-label="Switch language" style={sx('background:#1F1F1F;color:#FFFFFF;border:1px solid #3A3A3A;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600;min-height:36px')}>
           {es ? 'ES · EN' : 'EN · ES'}
         </button>
       </div>
+
+      {pending.length > 0 && screen !== 'inbox' && (
+        <button onClick={go('inbox')} style={sx('display:flex;align-items:center;gap:10px;background:#FEF3C7;color:#78350F;border:none;border-bottom:1px solid #FDE68A;padding:12px 16px;text-align:left;font-size:13px;font-weight:600;min-height:48px')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>
+          <span style={sx('flex:1')}>{pending.length} {pending.length === 1 ? t.bannerOne : t.bannerMany}</span>
+          <span style={sx('text-decoration:underline')}>{t.open}</span>
+        </button>
+      )}
 
       {/* Scroll area */}
       <div key={screen + String(submitted)} className="screen-in" style={sx('flex:1;overflow-y:auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px')}>
@@ -113,19 +132,19 @@ export default function MemberApp() {
               <div style={sx('font-style:italic;font-weight:500;font-size:17px;line-height:1.45;margin-top:8px')}>“Go ye therefore, and teach all nations…”</div>
               <div style={sx('font-size:12px;color:#BDBDBD;margin-top:6px')}>Matthew 28:19 (KJV)</div>
             </div>
-            <div style={sx(CARD + 'display:flex;flex-direction:column;gap:10px')}>
-              <div style={sx('display:flex;align-items:center;gap:8px')}>
-                <span style={sx('background:#FDECC8;color:#7A4B00;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px')}>{t.important}</span>
-                <span style={sx('font-size:12px;color:#6B6B6B')}>Regional leaders · Nov 28</span>
+            {featured && (
+              <div style={sx(CARD + 'display:flex;flex-direction:column;gap:10px')}>
+                <div style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
+                  {featured.important && <span style={sx('background:#FDECC8;color:#7A4B00;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px')}>{t.important}</span>}
+                  {featured.reminders > 0 && !featured.ackedByMe && <span style={sx('background:#FEE2E2;color:#991B1B;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px')}>{t.reminder}</span>}
+                  <span style={sx('font-size:12px;color:#6B6B6B')}>{featured.from} · {featured.date}</span>
+                  <button onClick={go('inbox')} style={sx('margin-left:auto;background:none;border:none;color:#15803D;font-size:12px;font-weight:600;min-height:32px')}>{t.seeAll}</button>
+                </div>
+                <div style={sx('font-weight:600;font-size:15px')}>{featured.title}</div>
+                <div style={sx('font-size:13px;color:#4A4A4A;line-height:1.45')}>{featured.body}</div>
+                <AnnouncementAction a={featured} t={t} store={store} />
               </div>
-              <div style={sx('font-weight:600;font-size:15px')}>Winter initiation: white shirt sizes due Friday</div>
-              <div style={sx('font-size:13px;color:#4A4A4A;line-height:1.45')}>Graduates of the fall cohort — confirm your size in your profile so we can order.</div>
-              {acked ? (
-                <div style={sx('font-size:13px;color:#15803D;font-weight:600')}>✓ {t.acked}</div>
-              ) : (
-                <button onClick={() => setAcked(true)} style={sx('align-self:flex-start;background:#FFFFFF;border:1.5px solid #0B0B0B;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;min-height:44px')}>{t.ack}</button>
-              )}
-            </div>
+            )}
             <div style={sx(HEAD + 'font-size:15px;margin-top:4px')}>{t.upNext}</div>
             <a href="#/" onClick={(e) => { e.preventDefault(); setScreen('events'); }} style={sx('text-decoration:none;color:#0B0B0B;background:#FFFFFF;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;' + CARD_SHADOW)}>
               <DateChip dow={es ? 'SÁB' : 'SAT'} day={5} />
@@ -198,6 +217,29 @@ export default function MemberApp() {
             </div>
             <button onClick={go('home')} style={sx('background:#0B0B0B;color:#FFFFFF;border:none;border-radius:12px;padding:14px 22px;font-size:15px;font-weight:600;min-height:48px;margin-top:6px')}>{t.done}</button>
           </div>
+        )}
+
+        {screen === 'inbox' && (
+          <>
+            <div style={sx(HEAD + 'font-size:22px')}>{t.inbox}</div>
+            {mine.length === 0 && <div style={sx('font-size:14px;color:#4A4A4A')}>{t.allCaught}</div>}
+            {[...mine].sort((a, b) => Number(needsMe(b)) - Number(needsMe(a)) || Number(b.important) - Number(a.important)).map((a) => {
+              const unread = needsMe(a);
+              return (
+                <div key={a.id} style={sx(CARD + 'display:flex;flex-direction:column;gap:8px;' + (unread ? 'border-left:0;outline:2px solid ' + (a.important ? '#F59E0B' : '#15803D') + ';outline-offset:-2px' : ''))}>
+                  <div style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
+                    {unread && <span style={sx('width:8px;height:8px;border-radius:999px;background:#DC2626')} aria-label={t.newLabel} />}
+                    {a.important && <span style={sx('background:#FDECC8;color:#7A4B00;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px')}>{t.important}</span>}
+                    {a.reminders > 0 && !a.ackedByMe && <span style={sx('background:#FEE2E2;color:#991B1B;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px')}>{t.reminder}</span>}
+                    <span style={sx('font-size:12px;color:#6B6B6B')}>{a.from} · {a.date}</span>
+                  </div>
+                  <div style={sx('font-size:15px;' + (unread ? 'font-weight:700' : 'font-weight:500'))}>{a.title}</div>
+                  <div style={sx('font-size:13px;color:#4A4A4A;line-height:1.45')}>{a.body}</div>
+                  <AnnouncementAction a={a} t={t} store={store} />
+                </div>
+              );
+            })}
+          </>
         )}
 
         {screen === 'disciple' && (
@@ -297,7 +339,7 @@ export default function MemberApp() {
 
       {/* Bottom nav */}
       <nav aria-label="App" style={sx('background:#FFFFFF;box-shadow:0 -4px 20px rgba(15,19,17,0.06);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 4px calc(18px + env(safe-area-inset-bottom))')}>
-        <NavBtn onClick={go('home')} color={navColor('home')} label={t.home} d={<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />} />
+        <NavBtn dot={pending.length > 0} onClick={go('home')} color={navColor('home')} label={t.home} d={<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />} />
         <NavBtn onClick={go('share')} color={navColor('share')} label={t.share} d={<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />} />
         <NavBtn onClick={go('disciple')} color={navColor('disciple')} label={t.disciple} d={<><circle cx="9" cy="7" r="3" /><circle cx="17" cy="10" r="2.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 20c0-2.2 1.3-4 3-4s3 1.8 3 4" /></>} />
         <NavBtn onClick={go('training')} color={navColor('training')} label={t.trainingTab} d={<><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z" /><path d="M18 8h2v12" /></>} />
@@ -316,9 +358,21 @@ function DateChip({ dow, day }) {
   );
 }
 
-function NavBtn({ onClick, color, label, d }) {
+function AnnouncementAction({ a, t, store }) {
+  if (a.important) {
+    return a.ackedByMe
+      ? <div style={sx('font-size:13px;color:#15803D;font-weight:600')}>✓ {t.acked}</div>
+      : <button onClick={() => store.acknowledge(a.id)} style={sx('align-self:flex-start;background:#0B0B0B;color:#FFFFFF;border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;min-height:44px')}>{t.ack}</button>;
+  }
+  return a.read ? null : (
+    <button onClick={() => store.markRead(a.id)} style={sx('align-self:flex-start;background:#FFFFFF;border:1.5px solid #0B0B0B;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;min-height:44px')}>{t.markRead}</button>
+  );
+}
+
+function NavBtn({ onClick, color, label, d, dot }) {
   return (
-    <button onClick={onClick} style={{ ...sx('background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;min-height:48px'), color }}>
+    <button onClick={onClick} aria-label={dot ? label + ' (needs attention)' : undefined} style={{ ...sx('position:relative;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;min-height:48px'), color }}>
+      {dot && <span className="pop" style={sx('position:absolute;top:2px;left:calc(50% + 6px);width:10px;height:10px;border-radius:999px;background:#DC2626;border:2px solid #FFFFFF')} />}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
       {label}
     </button>
