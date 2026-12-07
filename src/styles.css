@@ -91,8 +91,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .switcher a[aria-current='page'] { background: var(--chrome); color: #FFFFFF; border-color: var(--chrome); }
 .theme-btn { padding: 8px 12px; }
 .switcher .short { display: none; }
+.role-pick {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0 4px 0 12px; min-height: 36px;
+  border-radius: 999px; background: var(--tint-green); color: var(--green-text);
+  font-size: 12px; font-weight: 700; border: 1px solid transparent;
+}
+.role-pick select {
+  border: none; background: transparent; color: var(--text); font-size: 13px; font-weight: 600;
+  padding: 6px 8px; border-radius: 999px; min-height: 32px; cursor: pointer;
+}
 @media (max-width: 480px) {
-  .switcher { flex-wrap: nowrap; gap: 4px; padding: 8px; }
+  .switcher { flex-wrap: wrap; gap: 4px; padding: 8px; }
+  .role-pick { order: 10; flex: 1 1 100%; justify-content: center; }
   .switcher a, .theme-btn { padding: 8px 11px; font-size: 12.5px; }
   .switcher .long { display: none; }
   .switcher .short { display: inline; }
@@ -109,7 +119,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (max-width: 599px) {
   .phone-stage { padding: 0; }
-  .phone { height: calc(100dvh - 56px); max-width: none; }
+  .phone { height: calc(100dvh - 100px); max-width: none; }
 }
 
 /* ---------- Leadership dashboard ---------- */

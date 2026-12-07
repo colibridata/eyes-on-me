@@ -8,6 +8,8 @@ import Announcements from './Announcements.jsx';
 import Settings from './Settings.jsx';
 import AlertsBell from './Alerts.jsx';
 import { usePref } from '../theme.js';
+import { useRole } from '../role.jsx';
+import { REGION_NAME } from './data.js';
 
 const I = {
   reports: <><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 6-6" /></>,
@@ -35,8 +37,12 @@ const svgProps = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', st
 
 export default function AdminShell({ slug }) {
   const [collapsed, setCollapsed] = usePref('dts-nav-collapsed', false);
-  const page = ADMIN_PAGES.find((p) => p.slug === slug) || ADMIN_PAGES[0];
+  const { role } = useRole();
+  const pages = ADMIN_PAGES.filter((p) => role.dashboard.includes(p.slug));
+  if (pages.length === 0) return <NoAccess role={role} />;
+  const page = pages.find((p) => p.slug === slug) || pages[0];
   const Current = page.C;
+  const scopeLabel = role.lockedRegion ? REGION_NAME[role.lockedRegion] : role.id === 'trainer' ? 'Training & events' : 'All regions';
 
   return (
     <div className={'admin' + (collapsed ? ' is-collapsed' : '')}>
@@ -47,7 +53,7 @@ export default function AdminShell({ slug }) {
           <AlertsBell />
         </div>
         <div className="admin-links">
-          {ADMIN_PAGES.map((p) => (
+          {pages.map((p) => (
             <a key={p.slug} href={'#/admin' + (p.slug ? '/' + p.slug : '')} aria-current={p === page ? 'page' : undefined}
               title={collapsed ? p.label : undefined} aria-label={collapsed ? p.label : undefined}>
               <svg {...svgProps}>{p.icon}</svg>
@@ -62,12 +68,27 @@ export default function AdminShell({ slug }) {
             <span className="label">Collapse menu</span>
           </button>
           <div className="admin-user">
-            <span>JC</span>
-            <div><b>Executive</b>All regions</div>
+            <span>{role.initials}</span>
+            <div><b>{role.label}</b>{scopeLabel}</div>
           </div>
         </div>
       </nav>
-      <Current key={page.slug} />
+      <Current key={page.slug + role.id} />
+    </div>
+  );
+}
+
+function NoAccess({ role }) {
+  return (
+    <div className="admin" style={{ alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <div className="screen-in" style={{ maxWidth: 440, background: 'var(--surface)', borderRadius: 20, padding: 28, boxShadow: '0 6px 20px var(--shadow)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--green-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+        <h1 style={{ margin: 0, fontFamily: "'Plus Jakarta Sans', Inter, sans-serif", fontWeight: 800, fontSize: 24 }}>The leadership dashboard isn’t available to a {role.label}</h1>
+        <p style={{ margin: 0, color: 'var(--muted)', lineHeight: 1.5, fontSize: 14 }}>
+          Members and Pauls use the member app. Trainers, regional leaders and executives get the dashboard, each limited to what their role needs. Switch “View as” in the top bar to see each one.
+        </p>
+        <a href="#/" style={{ alignSelf: 'flex-start', background: 'var(--chrome)', color: '#FFFFFF', textDecoration: 'none', borderRadius: 12, padding: '10px 16px', fontWeight: 600, fontSize: 14 }}>Open the member app</a>
+      </div>
     </div>
   );
 }

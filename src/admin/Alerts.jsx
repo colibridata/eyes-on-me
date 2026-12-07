@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { sx } from '../sx.js';
 import { useStore } from '../store.jsx';
 import { Drawer, Pill } from './ui.jsx';
+import { useRole } from '../role.jsx';
 
 // Standing alerts for leaders. In the real build each one is a query (see BUILD-PLAN.md).
 const STANDING = [
@@ -26,7 +27,8 @@ export function useLeaderAlerts() {
       };
     });
   const activity = store.activity.map((e) => ({ ...e, tone: 'green' }));
-  const all = [...activity, ...ann, ...STANDING];
+  const { role } = useRole();
+  const all = [...activity, ...ann, ...STANDING].filter((a) => role.dashboard.includes(a.page === 'reports' ? '' : a.page));
   const unread = all.filter((a) => !store.seen[a.id]);
   return { all, unread, markSeen: store.markSeen, seen: store.seen };
 }

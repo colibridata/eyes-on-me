@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { sx } from '../sx.js';
 import { Page, Card, Pill, Button, Chips, Table, Row, Stat, Bar, Avatar, Drawer, Field, INPUT } from './ui.jsx';
 import { PAIRS, REGIONS, REGION_NAME } from './data.js';
+import { useScope } from '../role.jsx';
 
 const UNPAIRED = [
   { name: 'Daniel Okafor', region: 'east', note: 'Starts training Jan 4' },
@@ -10,7 +11,8 @@ const UNPAIRED = [
 ];
 
 export default function Discipleship() {
-  const [region, setRegion] = useState('all');
+  const locked = useScope();
+  const [region, setRegion] = useState(locked || 'all');
   const [pairs, setPairs] = useState(PAIRS);
   const [pairing, setPairing] = useState(null);
   const [paul, setPaul] = useState('Marcus Ramirez');
@@ -34,7 +36,7 @@ export default function Discipleship() {
         <Stat label="Completed 15 weeks" value={pairs.filter((p) => p.week >= 15).length} note="Ready to become a Paul" />
         <Stat label="Waiting for a Paul" value={unpaired.length} note="New believers and trainees" />
       </Row>
-      <Chips label="Region" value={region} onChange={setRegion} options={[['all', 'All regions'], ...REGIONS.map((r) => [r.id, r.name])]} />
+      <Chips label="Region" value={region} onChange={setRegion} options={locked ? [[locked, REGION_NAME[locked] + ' (your region)']] : [['all', 'All regions'], ...REGIONS.map((r) => [r.id, r.name])]} />
 
       <Row>
         <Card title="Needs a nudge" sub="No meeting logged this week" style="flex:1 1 340px" right={<Pill tone="amber">{behind.length}</Pill>}>

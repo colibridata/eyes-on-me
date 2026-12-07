@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { sx } from '../sx.js';
 import { Page, Card, Pill, Button, Row, Stat, Chips, Table, Drawer, Field, INPUT, KV } from './ui.jsx';
 import { EVENTS, REGIONS, REGION_NAME } from './data.js';
+import { useScope } from '../role.jsx';
 
 const regionLabel = (id) => (id === 'all' ? 'All regions' : REGION_NAME[id]);
 
@@ -12,7 +13,8 @@ export default function Events() {
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ name: '', type: 'Gospel blitz', date: '', region: 'east' });
 
-  const rows = events.filter((e) => e.status === tab);
+  const locked = useScope();
+  const rows = events.filter((e) => e.status === tab && (!locked || e.region === locked || e.region === 'all'));
   const done = events.filter((e) => e.status === 'Done');
   const hours = done.reduce((a, e) => a + e.checkedIn * e.hours, 0);
 

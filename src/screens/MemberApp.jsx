@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { sx, HEAD, CARD_SHADOW } from '../sx.js';
 import { useStore, needsMe } from '../store.jsx';
+import { useRole } from '../role.jsx';
 
 const CARD = 'background:var(--surface);border-radius:20px;padding:16px;' + CARD_SHADOW;
 const EYEBROW = 'font-size:11px;font-weight:600;letter-spacing:1px;color:#6FD39A;text-transform:uppercase';
@@ -18,7 +19,7 @@ const T = {
     nextSession: 'Próxima sesión', eitherDay: 'Lun 11 ene o jue 14 ene, 7 PM. Asistir a cualquiera cuenta como una sesión.',
     gradRule: 'La graduación no activa la membresía. La iniciación trimestral sí.', events: 'Eventos',
     home: 'Inicio', share: 'Compartir', disciple: 'Discipular', trainingTab: 'Clases',
-    inbox: 'Anuncios', notifications: 'Notificaciones', bannerOne: 'anuncio importante necesita tu respuesta', bannerMany: 'anuncios importantes necesitan tu respuesta', open: 'Abrir', allCaught: 'Estás al día. Los nuevos anuncios aparecerán aquí.', reminder: 'Recordatorio', newLabel: 'Nuevo', markRead: 'Marcar como leído', seeAll: 'Ver todos',
+    noTimothys: 'Todavía no tienes Timoteos', noTimothysBody: 'Después de completar tus 15 semanas con tu Pablo, un líder puede emparejarte con tu primer Timoteo.', dashboard: 'Abrir el panel de liderazgo', inbox: 'Anuncios', notifications: 'Notificaciones', bannerOne: 'anuncio importante necesita tu respuesta', bannerMany: 'anuncios importantes necesitan tu respuesta', open: 'Abrir', allCaught: 'Estás al día. Los nuevos anuncios aparecerán aquí.', reminder: 'Recordatorio', newLabel: 'Nuevo', markRead: 'Marcar como leído', seeAll: 'Ver todos',
   },
   en: {
     title: 'Disciple the Streets', welcome: 'Welcome back, Marcus', sharesMonth: 'Gospel shares this month', timothys: 'Timothys', training: 'Training',
@@ -32,7 +33,7 @@ const T = {
     nextSession: 'Next session', eitherDay: 'Mon Jan 11 or Thu Jan 14, 7 PM. Attending either (or both) is one session credit.',
     gradRule: 'Graduation does not activate membership. The quarterly initiation does.', events: 'Events',
     home: 'Home', share: 'Share', disciple: 'Disciple', trainingTab: 'Training',
-    inbox: 'Announcements', notifications: 'Notifications', bannerOne: 'important announcement needs your response', bannerMany: 'important announcements need your response', open: 'Open', allCaught: 'You’re all caught up. New announcements will show up here.', reminder: 'Reminder', newLabel: 'New', markRead: 'Mark as read', seeAll: 'See all',
+    noTimothys: 'No Timothys yet', noTimothysBody: 'After you finish your own 15 weeks with your Paul, a leader can pair you with your first Timothy.', dashboard: 'Open the leadership dashboard', inbox: 'Announcements', notifications: 'Notifications', bannerOne: 'important announcement needs your response', bannerMany: 'important announcements need your response', open: 'Open', allCaught: 'You’re all caught up. New announcements will show up here.', reminder: 'Reminder', newLabel: 'New', markRead: 'Mark as read', seeAll: 'See all',
   },
 };
 
@@ -56,6 +57,7 @@ export default function MemberApp() {
   const [partner, setPartner] = useState(true);
   const [submitted, setSubmitted] = useState(false);
   const store = useStore();
+  const { role } = useRole();
   const [checked, setChecked] = useState({});
   const [tims, setTims] = useState([
     { id: 1, name: 'Jordan Reyes', initials: 'JR', weeks: 4, meetings: 5, done: false },
@@ -88,7 +90,7 @@ export default function MemberApp() {
         <img src="/crest.png" alt="Disciple the Streets crest" style={sx('width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid #2A2A2A;flex-shrink:0')} />
         <div style={sx('flex:1;min-width:0')}>
           <div style={sx(HEAD + 'font-size:18px;line-height:1.1')}>{t.title}</div>
-          <div style={sx('font-size:12px;color:#BDBDBD;margin-top:2px')}>Marcus R. · DTS · East Houston</div>
+          <div style={sx('font-size:12px;color:#BDBDBD;margin-top:2px')}>Marcus R. · {role.short} · East Houston</div>
         </div>
         <button onClick={go('inbox')} aria-label={`${t.notifications}${unreadCount ? ` (${unreadCount})` : ''}`} style={sx('position:relative;width:40px;height:40px;border-radius:999px;background:#1F1F1F;border:1px solid #3A3A3A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
@@ -116,7 +118,7 @@ export default function MemberApp() {
               <div style={sx(HEAD + 'color:#FFFFFF;font-size:18px')}>{t.welcome}</div>
             </div>
             <div style={sx('display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px')}>
-              {[[shares, t.sharesMonth, '#15803D'], [2, t.timothys], ['6/10', t.training]].map(([v, l, c], i) => (
+              {[[shares, t.sharesMonth, '#15803D'], [role.disciples ? 2 : 0, t.timothys], ['6/10', t.training]].map(([v, l, c], i) => (
                 <div key={i} style={sx('background:var(--surface);border-radius:14px;padding:14px 12px;' + CARD_SHADOW)}>
                   <div style={sx(HEAD + 'font-size:26px;' + (c ? 'color:' + c : ''))}>{v}</div>
                   <div style={sx('font-size:11px;color:var(--text-2);margin-top:2px;line-height:1.3')}>{l}</div>
@@ -127,6 +129,13 @@ export default function MemberApp() {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               {t.logShare}
             </button>
+            {role.dashboard.length > 0 && (
+              <a href="#/admin" style={sx('display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);background:var(--surface);border-radius:14px;padding:14px 16px;' + CARD_SHADOW)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 6-6" /></svg>
+                <span style={sx('flex:1;font-weight:600;font-size:14px')}>{t.dashboard}</span>
+                <span style={sx('font-size:12px;color:var(--muted)')}>{role.label}</span>
+              </a>
+            )}
             <div style={sx('background:var(--chrome);color:#FFFFFF;border-radius:20px;padding:18px')}>
               <div style={sx(EYEBROW)}>{t.daily}</div>
               <div style={sx('font-style:italic;font-weight:500;font-size:17px;line-height:1.45;margin-top:8px')}>“Go ye therefore, and teach all nations…”</div>
@@ -253,6 +262,8 @@ export default function MemberApp() {
                 <div style={sx('font-size:12px;color:#BDBDBD')}>{t.paulCadence}</div>
               </div>
             </div>
+            {role.disciples ? (
+              <>
             <div style={sx(HEAD + 'font-size:15px')}>{t.yourTimothys}</div>
             {tims.map((tm) => (
               <div key={tm.id} style={sx(CARD + 'display:flex;flex-direction:column;gap:12px')}>
@@ -276,6 +287,13 @@ export default function MemberApp() {
                 <button onClick={() => logCheckin(tm.id)} style={sx('background:var(--surface);border:1.5px solid #15803D;color:var(--green-text);border-radius:10px;padding:10px;font-size:14px;font-weight:600;min-height:44px')}>{t.logCheckin}</button>
               </div>
             ))}
+              </>
+            ) : (
+              <div style={sx(CARD + 'display:flex;flex-direction:column;gap:8px')}>
+                <div style={sx('font-weight:600;font-size:15px')}>{t.noTimothys}</div>
+                <div style={sx('font-size:13px;color:var(--text-2);line-height:1.45')}>{t.noTimothysBody}</div>
+              </div>
+            )}
             <div style={sx('font-size:12px;color:var(--muted);line-height:1.45;padding:0 4px')}>{t.weekRule}</div>
           </>
         )}

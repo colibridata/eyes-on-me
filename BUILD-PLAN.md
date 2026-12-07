@@ -58,6 +58,20 @@ Alerts live inside the web app. **No phone push notifications and no text messag
 
 **Out of scope for now:** phone push notifications and SMS for alerts. They can be added later on top of the same `alerts` and `announcement_receipts` tables if the client asks. (SMS follow-up for people reached through gospel shares is a separate feature and stays.)
 
+## Roles
+
+The demo has a "View as" switch in the top bar. In the real build the role comes from the signed-in user's profile, and Supabase row-level security enforces the same limits on the server, not only in the screens.
+
+| Role | Member app | Leadership dashboard |
+|---|---|---|
+| Member | Yes. Discipleship shows their Paul only. | No |
+| Paul | Yes, plus their Timothys and check-ins. Being a Paul is a relationship, not a separate role: any member who finished their 15 weeks can be paired. | No |
+| Trainer | Yes | Training & initiation, Events, Announcements |
+| Regional leader | Yes | Everything except Settings, limited to their own region |
+| Executive / Admin | Yes | Everything, all regions |
+
+Confirm the final role list and permissions in discovery (Recon, Ambassadors and Presidents' Club roles are not in the demo).
+
 ## Other items for the real build
 - Sign-in (Supabase Auth, phone or email) and a `profiles` row created by trigger for each new user.
 - Replace every sample-data array in `src/admin/data.js` and `src/store.jsx` with Supabase queries.

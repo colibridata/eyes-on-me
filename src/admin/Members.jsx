@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { sx } from '../sx.js';
 import { Page, Card, Pill, Avatar, Button, Chips, Search, Table, Drawer, KV, Bar, Row, Stat, Field, INPUT } from './ui.jsx';
 import { MEMBERS, REGIONS, REGION_NAME } from './data.js';
+import { useScope } from '../role.jsx';
 
 const STATUS_TONE = { Active: 'green', Inactive: 'amber', 'In training': 'blue', Applicant: 'purple' };
 
@@ -25,7 +26,8 @@ function formatPhone(v) {
 
 export default function Members() {
   const [q, setQ] = useState('');
-  const [region, setRegion] = useState('all');
+  const locked = useScope();
+  const [region, setRegion] = useState(locked || 'all');
   const [status, setStatus] = useState('all');
   const [open, setOpen] = useState(null);
   const [members, setMembers] = useState(MEMBERS);
@@ -90,7 +92,7 @@ export default function Members() {
       <Card>
         <div style={sx('display:flex;flex-wrap:wrap;gap:12px;align-items:center')}>
           <Search value={q} onChange={setQ} placeholder="Search members" />
-          <Chips label="Region" value={region} onChange={setRegion} options={[['all', 'All regions'], ...REGIONS.map((r) => [r.id, r.name])]} />
+          <Chips label="Region" value={region} onChange={setRegion} options={locked ? [[locked, REGION_NAME[locked] + ' (your region)']] : [['all', 'All regions'], ...REGIONS.map((r) => [r.id, r.name])]} />
         </div>
         <Chips label="Status" value={status} onChange={setStatus} options={[['all', 'Any status'], ['Active', 'Active'], ['In training', 'In training'], ['Applicant', 'Applicants'], ['Inactive', 'Inactive']]} />
         <Table

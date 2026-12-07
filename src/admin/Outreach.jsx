@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import { sx } from '../sx.js';
 import { Page, Card, Pill, Button, Chips, Table, Row, Stat } from './ui.jsx';
 import { SHARES, OUTCOME_TONE, REGIONS, REGION_NAME } from './data.js';
+import { useScope } from '../role.jsx';
 
 const FOLLOW_TONE = { 'Needs follow-up': 'amber', 'Connected to church': 'green' };
 
 export default function Outreach() {
-  const [region, setRegion] = useState('all');
+  const locked = useScope();
+  const [region, setRegion] = useState(locked || 'all');
   const [outcome, setOutcome] = useState('all');
   const [assigned, setAssigned] = useState({});
 
@@ -41,7 +43,7 @@ export default function Outreach() {
 
       <Card title="Share log" sub="Every logged encounter. Anonymous shares still count; no personal details are stored.">
         <div style={sx('display:flex;flex-direction:column;gap:10px')}>
-          <Chips label="Region" value={region} onChange={setRegion} options={[['all', 'All regions'], ...REGIONS.map((r) => [r.id, r.name])]} />
+          <Chips label="Region" value={region} onChange={setRegion} options={locked ? [[locked, REGION_NAME[locked] + ' (your region)']] : [['all', 'All regions'], ...REGIONS.map((r) => [r.id, r.name])]} />
           <Chips label="Outcome" value={outcome} onChange={setOutcome} options={[['all', 'Any outcome'], ...Object.keys(OUTCOME_TONE).map((o) => [o, o])]} />
         </div>
         <Table

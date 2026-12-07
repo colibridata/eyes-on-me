@@ -3,6 +3,7 @@ import MemberApp from './screens/MemberApp.jsx';
 import Chat from './screens/Chat.jsx';
 import AdminShell from './admin/AdminShell.jsx';
 import { useTheme } from './theme.js';
+import { ROLES, useRole } from './role.jsx';
 
 const VIEWS = [
   { id: 'member', label: 'Member app', hash: '#/' },
@@ -29,6 +30,7 @@ function ThemeIcon({ mode }) {
 export default function App() {
   const [route, setRoute] = useState(parseHash);
   const theme = useTheme();
+  const { role, setRole } = useRole();
 
   useEffect(() => {
     const onHash = () => { setRoute(parseHash()); window.scrollTo(0, 0); };
@@ -44,6 +46,12 @@ export default function App() {
             {v.short ? <><span className="long">{v.label}</span><span className="short">{v.short}</span></> : v.label}
           </a>
         ))}
+        <label className="role-pick" title="Demo only: see the app as each type of user">
+          <span>View as</span>
+          <select value={role.id} onChange={(e) => setRole(e.target.value)} aria-label="View the demo as">
+            {ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+          </select>
+        </label>
         <button className="theme-btn" onClick={theme.cycle} aria-label={`Theme: ${THEME_LABEL[theme.mode]}. Change theme`} title="Switch between Auto, Light and Dark">
           <ThemeIcon mode={theme.mode} /><span className="long">{THEME_LABEL[theme.mode]}</span>
         </button>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { sx } from '../sx.js';
 import { REGIONS, REGION_NAME } from './data.js';
+import { useScope } from '../role.jsx';
 
 const H = "font-family:'Plus Jakarta Sans',Inter,sans-serif;";
 const CARD = 'background:var(--surface);border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(15,19,17,0.04),0 6px 20px rgba(15,19,17,0.04);';
@@ -90,7 +91,8 @@ function buildData(period, region, sort) {
 
 export default function Reports() {
   const [period, setPeriod] = useState('year');
-  const [region, setRegion] = useState('all');
+  const locked = useScope();
+  const [region, setRegion] = useState(locked || 'all');
   const [sort, setSort] = useState('shares');
   const [done, setDone] = useState({});
   const d = useMemo(() => buildData(period, region, sort), [period, region, sort]);
@@ -133,7 +135,7 @@ export default function Reports() {
           </div>
           <div style={sx('width:1px;height:28px;background:var(--surface-2)')} />
           <div role="group" aria-label="Region" style={sx('display:flex;flex-wrap:wrap;gap:6px')}>
-            {[{ id: 'all', name: 'All regions' }, ...REGIONS].map((r) => (
+            {(locked ? REGIONS.filter((r) => r.id === locked) : [{ id: 'all', name: 'All regions' }, ...REGIONS]).map((r) => (
               <button key={r.id} onClick={() => setRegion(r.id)} aria-pressed={region === r.id} style={sx('border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;min-height:36px;' + (region === r.id ? 'background:var(--chrome);color:#FFFFFF;border:1px solid var(--chrome)' : 'background:var(--surface);color:var(--text-2);border:1px solid var(--line)'))}>{r.name}</button>
             ))}
           </div>
@@ -212,7 +214,7 @@ export default function Reports() {
               <h2 style={sx(H2)}>Shares by region</h2>
               <div style={sx(SUB)}>Ranked · {periodLabel}</div>
             </div>
-            {d.rb.map((r) => {
+            {d.rb.filter((r) => !locked || r.id === locked).map((r) => {
               const on = region === 'all' || region === r.id;
               return (
                 <div key={r.id} style={sx('display:flex;flex-direction:column;gap:6px')}>
@@ -239,7 +241,7 @@ export default function Reports() {
               </div>
             </div>
             <div style={sx('display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px')}>
-              {d.zips.map((z) => (
+              {d.zips.filter((z) => !locked || z.on).map((z) => (
                 <div key={z.zip} style={{ ...sx('border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;min-height:76px;transition:background 0.3s ease'), background: z.colors[0], color: z.colors[1] }}>
                   <div style={sx('font-size:12px;font-weight:600')}>{z.zip}</div>
                   <div style={sx(H + 'font-weight:800;font-size:20px')}>{z.on ? z.n : '–'}</div>
