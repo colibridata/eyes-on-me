@@ -27,6 +27,6 @@ See [BUILD-PLAN.md](BUILD-PLAN.md) for what each demo feature needs in the real 
 
 ## Next steps
 
-1. Create the Supabase project. Add the tables, row-level security, a trigger that creates a profile for each new user, and environment variables.
+1. Create the Supabase project and run `supabase/migrations/20261208000000_initial_schema.sql`. It contains the tables, the row-level security, and the trigger that creates a profile for each new user. The design and the open questions are in [docs/DATA-MODEL.md](docs/DATA-MODEL.md). Run `npm run test:db` to check the security rules.
 2. Put sign-in in front of the member app and the dashboard.
 3. Replace the sample data in each screen with Supabase queries, starting with gospel shares and the dashboard reports.
