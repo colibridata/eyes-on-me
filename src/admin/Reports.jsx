@@ -80,7 +80,7 @@ function buildData(period, region, sort) {
   ];
 
   const yearTotal = Math.round(total / rw);
-  const rb = REGIONS.map((r) => ({ ...r, n: Math.round(yearTotal * r.w) })).sort((a, b) => b.n - a.n);
+  const rb = REGIONS.map((r) => ({ ...r, n: Math.round(yearTotal * r.w) })).sort((a, b) => a.name.localeCompare(b.name));
 
   const zips = ZIPS.map(([zip, area, rid, f]) => {
     const on = region === 'all' || region === rid;
@@ -88,10 +88,10 @@ function buildData(period, region, sort) {
     return { zip, area, rid, on, b, n: Math.round(total * 0.16 * f * (region === 'all' ? 1 : 2.2)), colors: on ? RAMP[b] : ['var(--surface-2)', 'var(--muted)'] };
   });
 
-  const key = { shares: 'shares', disc: 'timothys', train: 'training' }[sort];
   const people = PEOPLE.filter((p) => region === 'all' || p[2] === region)
     .map(([name, initials, rid, sh, tim, tr, days]) => ({ name, initials, region: REGION_NAME[rid], shares: Math.round(sh * pd.scale), timothys: tim, training: tr, days }))
-    .sort((a, b) => b[key] - a[key]);
+    // No ranking (RFQ modules 06 and 36): sort by name, or by who has gone longest without activity.
+    .sort((a, b) => (sort === 'last' ? b.days - a.days : a.name.localeCompare(b.name)));
 
   return { pd, curPts: pts(cp), prevPts: pts(xy(prev)), areaD: 'M0,200 ' + cp.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ') + ' L600,200 Z', top, xLabels, total, kpis, rb, zips, people };
 }
@@ -100,12 +100,12 @@ export default function Reports() {
   const [period, setPeriod] = useState('year');
   const locked = useScope();
   const [region, setRegion] = useState(locked || 'all');
-  const [sort, setSort] = useState('shares');
+  const [sort, setSort] = useState('name');
   const [done, setDone] = useState({});
   const d = useMemo(() => buildData(period, region, sort), [period, region, sort]);
   const periodLabel = d.pd.label + (region === 'all' ? ' · All regions' : ' · ' + REGION_NAME[region]);
   const inactive = d.people.filter((p) => p.days >= 30).length;
-  const rmax = d.rb[0].n;
+  const rmax = Math.max(...d.rb.map((r) => r.n));
 
   const actions = [
     { id: 1, tag: 'App', title: 'Training registration — Daniel O.', meta: 'Public site · East Houston · 2 days ago', cta: 'Approve' },
@@ -219,7 +219,7 @@ export default function Reports() {
           <section style={sx(CARD + 'flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:18px')}>
             <div>
               <h2 style={sx(H2)}>Shares by region</h2>
-              <div style={sx(SUB)}>Ranked · {periodLabel}</div>
+              <div style={sx(SUB)}>{periodLabel}</div>
             </div>
             {d.rb.filter((r) => !locked || r.id === locked).map((r) => {
               const on = region === 'all' || region === r.id;
@@ -255,8 +255,8 @@ export default function Reports() {
         <section style={sx(CARD + 'display:flex;flex-direction:column;gap:14px')}>
           <div style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:12px')}>
             <div style={sx('flex:1;min-width:200px')}>
-              <h2 style={sx(H2)}>Member leaderboard</h2>
-              <div style={sx(SUB)}>Tap a column to sort · regional leaders only see their own region</div>
+              <h2 style={sx(H2)}>Member activity</h2>
+              <div style={sx(SUB)}>For care and follow-up, not ranking · regional leaders only see their own region</div>
             </div>
             <span style={sx('background:var(--tint-amber);color:var(--amber-text);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600')}>{inactive} inactive 30+ days</span>
           </div>
@@ -264,19 +264,17 @@ export default function Reports() {
             <table style={sx('width:100%;border-collapse:collapse;font-size:14px;min-width:680px')}>
               <thead>
                 <tr style={sx('text-align:left;color:var(--muted);font-size:12px')}>
-                  <th style={sx(THC + ';width:36px')}>#</th>
-                  <th style={sx(THC)}>Member</th>
+                  <th style={sx('padding:4px;border-bottom:1px solid var(--line)')}><button onClick={() => setSort('name')} style={th('name')}>Member {sort === 'name' ? 'A–Z' : ''}</button></th>
                   <th style={sx(THC)}>Region</th>
-                  <th style={sx('padding:4px;border-bottom:1px solid var(--line)')}><button onClick={() => setSort('shares')} style={th('shares')}>Shares {sort === 'shares' ? '↓' : ''}</button></th>
-                  <th style={sx('padding:4px;border-bottom:1px solid var(--line)')}><button onClick={() => setSort('disc')} style={th('disc')}>Timothys {sort === 'disc' ? '↓' : ''}</button></th>
-                  <th style={sx('padding:4px;border-bottom:1px solid var(--line)')}><button onClick={() => setSort('train')} style={th('train')}>Training {sort === 'train' ? '↓' : ''}</button></th>
-                  <th style={sx(THC)}>Last active</th>
+                  <th style={sx(THC)}>Shares</th>
+                  <th style={sx(THC)}>Timothys</th>
+                  <th style={sx(THC)}>Training</th>
+                  <th style={sx('padding:4px;border-bottom:1px solid var(--line)')}><button onClick={() => setSort('last')} style={th('last')}>Last active {sort === 'last' ? '· longest first' : ''}</button></th>
                 </tr>
               </thead>
               <tbody>
-                {d.people.map((p, i) => (
+                {d.people.map((p) => (
                   <tr key={p.name}>
-                    <td style={sx(TD + ';color:var(--muted);font-weight:600')}>{i + 1}</td>
                     <td style={sx(TD)}>
                       <div style={sx('display:flex;align-items:center;gap:10px')}>
                         <span style={sx('width:32px;height:32px;border-radius:999px;background:var(--tint-green);color:var(--green-text);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0')}>{p.initials}</span>
