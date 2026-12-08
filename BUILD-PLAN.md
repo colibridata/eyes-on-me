@@ -80,6 +80,15 @@ The demo has a "View as" switch in the top bar. In the real build the role comes
 
 Confirm the final role list and permissions in discovery (Recon, Ambassadors and Presidents' Club roles are not in the demo).
 
+## Leadership on mobile
+
+Trainers, regional leaders and executives get a **Lead** tab in the member app (phone). It shows only what a leader acts on between outreach and meetings:
+- This month's key numbers for their scope (trainers see cohort numbers instead).
+- **Needs you**: one-tap decisions limited to their role and region: approve applicants, take a follow-up, remind people who haven't acknowledged, text an inactive member, nudge a Paul/Timothy pair, cover a training session.
+- A region or top-ZIP snapshot, a quick "Send announcement" sheet, and a link to the full dashboard.
+
+The full dashboard stays the place for tables, exports and settings. Real build: the "Needs you" list is the same `alerts` feed as the dashboard bell, so handling an item on the phone clears it everywhere.
+
 ## Other items for the real build
 - Sign-in (Supabase Auth, phone or email) and a `profiles` row created by trigger for each new user.
 - Replace every sample-data array in `src/admin/data.js` and `src/store.jsx` with Supabase queries.

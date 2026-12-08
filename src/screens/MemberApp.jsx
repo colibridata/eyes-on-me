@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { sx, HEAD, CARD_SHADOW } from '../sx.js';
 import { useStore, needsMe } from '../store.jsx';
 import { useRole } from '../role.jsx';
+import LeadMobile from './LeadMobile.jsx';
 
 const CARD = 'background:var(--surface);border-radius:20px;padding:16px;' + CARD_SHADOW;
 const EYEBROW = 'font-size:11px;font-weight:600;letter-spacing:1px;color:#6FD39A;text-transform:uppercase';
@@ -19,7 +20,7 @@ const T = {
     nextSession: 'Próxima sesión', eitherDay: 'Lun 11 ene o jue 14 ene, 7 PM. Asistir a cualquiera cuenta como una sesión.',
     gradRule: 'La graduación no activa la membresía. La iniciación trimestral sí.', events: 'Eventos',
     home: 'Inicio', share: 'Compartir', disciple: 'Discipular', trainingTab: 'Clases',
-    noTimothys: 'Todavía no tienes Timoteos', noTimothysBody: 'Después de completar tus 15 semanas con tu Pablo, un líder puede emparejarte con tu primer Timoteo.', dashboard: 'Abrir el panel de liderazgo', inbox: 'Anuncios', notifications: 'Notificaciones', bannerOne: 'anuncio importante necesita tu respuesta', bannerMany: 'anuncios importantes necesitan tu respuesta', open: 'Abrir', allCaught: 'Estás al día. Los nuevos anuncios aparecerán aquí.', reminder: 'Recordatorio', newLabel: 'Nuevo', markRead: 'Marcar como leído', seeAll: 'Ver todos',
+    noTimothys: 'Todavía no tienes Timoteos', noTimothysBody: 'Después de completar tus 15 semanas con tu Pablo, un líder puede emparejarte con tu primer Timoteo.', dashboard: 'Liderazgo: lo que te necesita hoy', lead: 'Liderar', inbox: 'Anuncios', notifications: 'Notificaciones', bannerOne: 'anuncio importante necesita tu respuesta', bannerMany: 'anuncios importantes necesitan tu respuesta', open: 'Abrir', allCaught: 'Estás al día. Los nuevos anuncios aparecerán aquí.', reminder: 'Recordatorio', newLabel: 'Nuevo', markRead: 'Marcar como leído', seeAll: 'Ver todos',
   },
   en: {
     title: 'Disciple the Streets', welcome: 'Welcome back, Marcus', sharesMonth: 'Gospel shares this month', timothys: 'Timothys', training: 'Training',
@@ -33,7 +34,7 @@ const T = {
     nextSession: 'Next session', eitherDay: 'Mon Jan 11 or Thu Jan 14, 7 PM. Attending either (or both) is one session credit.',
     gradRule: 'Graduation does not activate membership. The quarterly initiation does.', events: 'Events',
     home: 'Home', share: 'Share', disciple: 'Disciple', trainingTab: 'Training',
-    noTimothys: 'No Timothys yet', noTimothysBody: 'After you finish your own 15 weeks with your Paul, a leader can pair you with your first Timothy.', dashboard: 'Open the leadership dashboard', inbox: 'Announcements', notifications: 'Notifications', bannerOne: 'important announcement needs your response', bannerMany: 'important announcements need your response', open: 'Open', allCaught: 'You’re all caught up. New announcements will show up here.', reminder: 'Reminder', newLabel: 'New', markRead: 'Mark as read', seeAll: 'See all',
+    noTimothys: 'No Timothys yet', noTimothysBody: 'After you finish your own 15 weeks with your Paul, a leader can pair you with your first Timothy.', dashboard: 'Leadership: what needs you today', lead: 'Lead', inbox: 'Announcements', notifications: 'Notifications', bannerOne: 'important announcement needs your response', bannerMany: 'important announcements need your response', open: 'Open', allCaught: 'You’re all caught up. New announcements will show up here.', reminder: 'Reminder', newLabel: 'New', markRead: 'Mark as read', seeAll: 'See all',
   },
 };
 
@@ -65,6 +66,8 @@ export default function MemberApp() {
   ]);
 
   const es = lang === 'es';
+  const isLeader = role.dashboard.length > 0;
+  if (screen === 'lead' && !isLeader) setScreen('home');
   const mine = store.mine;
   const unreadCount = mine.filter(needsMe).length;
   const pending = mine.filter((a) => a.important && !a.ackedByMe);
@@ -84,7 +87,7 @@ export default function MemberApp() {
   const logCheckin = (id) => setTims((list) => list.map((x) => (x.id !== id ? x : { ...x, meetings: x.meetings + 1, weeks: x.done ? x.weeks : x.weeks + 1, done: true })));
 
   return (
-    <div style={sx('flex:1;display:flex;flex-direction:column;min-height:0;background:var(--bg)')}>
+    <div style={sx('position:relative;flex:1;display:flex;flex-direction:column;min-height:0;background:var(--bg)')}>
       {/* Header */}
       <div style={sx('background:var(--chrome);color:#FFFFFF;padding:18px 20px 14px;display:flex;align-items:center;gap:12px')}>
         <img src="/crest.png" alt="Disciple the Streets crest" style={sx('width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid #2A2A2A;flex-shrink:0')} />
@@ -130,7 +133,7 @@ export default function MemberApp() {
               {t.logShare}
             </button>
             {role.dashboard.length > 0 && (
-              <a href="#/admin" style={sx('display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);background:var(--surface);border-radius:14px;padding:14px 16px;' + CARD_SHADOW)}>
+              <a href="#/" onClick={(e) => { e.preventDefault(); setScreen('lead'); }} style={sx('display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);background:var(--surface);border-radius:14px;padding:14px 16px;' + CARD_SHADOW)}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 6-6" /></svg>
                 <span style={sx('flex:1;font-weight:600;font-size:14px')}>{t.dashboard}</span>
                 <span style={sx('font-size:12px;color:var(--muted)')}>{role.label}</span>
@@ -326,6 +329,8 @@ export default function MemberApp() {
           </>
         )}
 
+        {screen === 'lead' && isLeader && <LeadMobile lang={lang} role={role} />}
+
         {screen === 'events' && (
           <>
             <div style={sx(HEAD + 'font-size:22px')}>{t.events}</div>
@@ -356,12 +361,13 @@ export default function MemberApp() {
       </div>
 
       {/* Bottom nav */}
-      <nav aria-label="App" style={sx('background:var(--surface);box-shadow:0 -4px 20px rgba(15,19,17,0.06);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 4px calc(18px + env(safe-area-inset-bottom))')}>
+      <nav aria-label="App" style={sx('background:var(--surface);box-shadow:0 -4px 20px rgba(15,19,17,0.06);display:grid;grid-template-columns:repeat(' + (isLeader ? 6 : 5) + ',minmax(0,1fr));padding:8px 2px calc(18px + env(safe-area-inset-bottom))')}>
         <NavBtn dot={pending.length > 0} onClick={go('home')} color={navColor('home')} label={t.home} d={<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />} />
         <NavBtn onClick={go('share')} color={navColor('share')} label={t.share} d={<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />} />
         <NavBtn onClick={go('disciple')} color={navColor('disciple')} label={t.disciple} d={<><circle cx="9" cy="7" r="3" /><circle cx="17" cy="10" r="2.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 20c0-2.2 1.3-4 3-4s3 1.8 3 4" /></>} />
         <NavBtn onClick={go('training')} color={navColor('training')} label={t.trainingTab} d={<><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z" /><path d="M18 8h2v12" /></>} />
         <NavBtn onClick={go('events')} color={navColor('events')} label={t.events} d={<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>} />
+        {isLeader && <NavBtn onClick={go('lead')} color={navColor('lead')} label={t.lead} d={<><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 6-6" /></>} />}
       </nav>
     </div>
   );
