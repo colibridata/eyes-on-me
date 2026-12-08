@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { sx } from '../sx.js';
 import { REGIONS, REGION_NAME } from './data.js';
 import { useScope } from '../role.jsx';
+import { ZIP_MAP } from './zipMap.js';
 
 const H = "font-family:'Plus Jakarta Sans',Inter,sans-serif;";
 const CARD = 'background:var(--surface);border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(15,19,17,0.04),0 6px 20px rgba(15,19,17,0.04);';
@@ -24,10 +25,16 @@ const OUTCOMES = [
   { label: 'Undisclosed', color: '#9CA3AF', f: 0.06 },
 ];
 
+// Sample share weights by ZIP. In the real build these counts come from report_shares grouped by encounter ZIP.
 const ZIPS = [
   ['77020', 'Denver Harbor', 'east', 1.0], ['77011', 'Magnolia Park', 'east', 0.82], ['77012', 'Harrisburg', 'east', 0.55], ['77029', 'Galena Park', 'east', 0.31],
+  ['77003', 'Second Ward', 'east', 0.47], ['77023', 'Eastwood', 'east', 0.62], ['77026', 'Kashmere Gardens', 'east', 0.38], ['77013', 'Northshore', 'east', 0.2],
+  ['77087', 'Park Place', 'east', 0.27], ['77017', 'South Houston', 'east', 0.16],
   ['77036', 'Sharpstown', 'sw', 0.74], ['77074', 'Braeburn', 'sw', 0.48], ['77081', 'Gulfton', 'sw', 0.66], ['77099', 'Alief', 'sw', 0.22],
-  ['79901', 'Downtown EP', 'el', 0.58], ['79905', 'Segundo Barrio', 'el', 0.44], ['77423', 'Brookshire', 'bk', 0.5], ['77494', 'Katy', 'bk', 0.18],
+  ['77031', 'Westwood', 'sw', 0.29], ['77072', 'Alief West', 'sw', 0.35], ['77057', 'Galleria', 'sw', 0.12], ['77063', 'Westchase', 'sw', 0.18],
+  ['79901', 'Downtown EP', 'el', 0.58], ['79905', 'Segundo Barrio', 'el', 0.44], ['79902', 'Sunset Heights', 'el', 0.3], ['79903', 'Five Points', 'el', 0.36],
+  ['79915', 'Ysleta', 'el', 0.25], ['79936', 'East El Paso', 'el', 0.14],
+  ['77423', 'Brookshire', 'bk', 0.5], ['77494', 'Katy', 'bk', 0.18], ['77441', 'Fulshear', 'bk', 0.12], ['77493', 'Katy North', 'bk', 0.21],
 ];
 const RAMP = [['#ECFDF3', '#166534'], ['#A7E3BC', '#14532D'], ['#4CB97A', '#FFFFFF'], ['#166534', '#FFFFFF']];
 
@@ -78,7 +85,7 @@ function buildData(period, region, sort) {
   const zips = ZIPS.map(([zip, area, rid, f]) => {
     const on = region === 'all' || region === rid;
     const b = f > 0.75 ? 3 : f > 0.5 ? 2 : f > 0.3 ? 1 : 0;
-    return { zip, area, on, n: Math.round(total * 0.16 * f * (region === 'all' ? 1 : 2.2)), colors: on ? RAMP[b] : ['var(--surface-2)', 'var(--muted)'] };
+    return { zip, area, rid, on, b, n: Math.round(total * 0.16 * f * (region === 'all' ? 1 : 2.2)), colors: on ? RAMP[b] : ['var(--surface-2)', 'var(--muted)'] };
   });
 
   const key = { shares: 'shares', disc: 'timothys', train: 'training' }[sort];
@@ -233,22 +240,14 @@ export default function Reports() {
           <section style={sx(CARD + 'flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px')}>
             <div style={sx('display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px')}>
               <div style={sx('flex:1;min-width:180px')}>
-                <h2 style={sx(H2)}>ZIP code heat map</h2>
-                <div style={sx(SUB)}>Where encounters happened</div>
+                <h2 style={sx(H2)}>Shares by ZIP code</h2>
+                <div style={sx(SUB)}>Where encounters happened · tap a ZIP for its count</div>
               </div>
               <div style={sx('display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)')}>
                 Fewer{RAMP.map(([bg]) => <span key={bg} style={{ ...sx('width:14px;height:14px;border-radius:4px'), background: bg }} />)}More
               </div>
             </div>
-            <div style={sx('display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px')}>
-              {d.zips.filter((z) => !locked || z.on).map((z) => (
-                <div key={z.zip} style={{ ...sx('border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;min-height:76px;transition:background 0.3s ease'), background: z.colors[0], color: z.colors[1] }}>
-                  <div style={sx('font-size:12px;font-weight:600')}>{z.zip}</div>
-                  <div style={sx(H + 'font-weight:800;font-size:20px')}>{z.on ? z.n : '–'}</div>
-                  <div style={sx('font-size:11px')}>{z.area}</div>
-                </div>
-              ))}
-            </div>
+            <ZipMap zips={d.zips} region={region} />
           </section>
         </div>
 
@@ -327,5 +326,88 @@ export default function Reports() {
         </section>
       </main>
     </>
+  );
+}
+
+// ZIP map: outlines are built once from Census data (scripts/build-zip-map.mjs) and shipped in the app.
+// No map service or API key, so it costs nothing per view. Colors come from the share counts.
+// Houston area only for now; other cities get added once Eyes On Me confirms its regions.
+const BOXES = Object.fromEntries(ZIP_MAP.houston.shapes.map(([zip, d]) => {
+  const n = d.match(/-?[\d.]+/g).map(Number);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
+  return [zip, [x0, y0, x1, y1]];
+}));
+
+function ZipMap({ zips, region }) {
+  const m = ZIP_MAP.houston;
+  const [whole, setWhole] = useState(false);
+  const [sel, setSel] = useState(null);
+  if (region === 'el') {
+    return <div style={sx('font-size:13px;color:var(--muted);padding:24px;background:var(--surface-2);border-radius:14px;text-align:center')}>No map for this region yet. It will be added once the regions are confirmed.</div>;
+  }
+  const byZip = Object.fromEntries(zips.map((z) => [z.zip, z]));
+  const active = zips.filter((z) => z.on && z.rid !== 'el' && BOXES[z.zip]).sort((a, b) => b.n - a.n);
+  const top = active.slice(0, 5);
+
+  // Default view: zoom to the busiest ZIPs. "Whole area" shows every Houston-area ZIP.
+  let vb = [0, 0, m.w, m.h];
+  if (!whole && active.length) {
+    const focus = active.slice(0, 6).map((z) => BOXES[z.zip]);
+    let [x0, y0, x1, y1] = [Math.min(...focus.map((b) => b[0])), Math.min(...focus.map((b) => b[1])), Math.max(...focus.map((b) => b[2])), Math.max(...focus.map((b) => b[3]))];
+    const pad = Math.max(x1 - x0, y1 - y0) * 0.12;
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    const ratio = m.w / m.h;                       // keep the same shape as the full map
+    let w = x1 - x0, h = y1 - y0;
+    if (w / h < ratio) { const nw = h * ratio; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / ratio; y0 -= (nh - h) / 2; h = nh; }
+    if (w < m.w) x0 = Math.min(Math.max(x0, 0), m.w - w);   // stay inside the map's edges
+    if (h < m.h) y0 = Math.min(Math.max(y0, 0), m.h - h);
+    vb = [x0, y0, w, h];
+  }
+  const scale = vb[2] / m.w;                       // keeps text the same size when zoomed
+  const inView = ([, , x, y]) => x > vb[0] && x < vb[0] + vb[2] && y > vb[1] && y < vb[1] + vb[3];
+  const minBand = whole ? 2 : 1;
+  const selZ = sel && byZip[sel];
+  const chip = (on) => sx('border:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;' + (on ? 'background:var(--text);color:var(--surface)' : 'background:var(--surface-2);color:var(--text-2)'));
+  return (
+    <div style={sx('display:flex;flex-direction:column;gap:12px')}>
+      <div style={sx('display:flex;gap:6px')}>
+        <button style={chip(!whole)} onClick={() => setWhole(false)}>Busiest ZIPs</button>
+        <button style={chip(whole)} onClick={() => setWhole(true)}>Whole area</button>
+      </div>
+      <svg viewBox={vb.map((v) => v.toFixed(1)).join(' ')} style={sx('width:100%;height:auto;display:block;background:var(--surface-2);border-radius:14px')} role="img" aria-label="Map of gospel shares by ZIP code">
+        {m.shapes.map(([zip, path]) => {
+          const z = byZip[zip];
+          const fill = z && z.on ? RAMP[z.b][0] : 'var(--surface)';
+          return (
+            <path key={zip} d={path} fill={fill} stroke={sel === zip ? 'var(--text)' : 'var(--line-strong)'} strokeWidth={sel === zip ? 2.2 : 0.7}
+              vectorEffect="non-scaling-stroke" style={{ cursor: 'pointer', transition: 'fill 0.3s ease' }} onClick={() => setSel(zip)}>
+              <title>{zip}{z ? ` · ${z.area} · ${z.on ? z.n + ' shares' : 'other region'}` : ' · no shares yet'}</title>
+            </path>
+          );
+        })}
+        {m.shapes.filter((s) => byZip[s[0]]?.on && byZip[s[0]].b >= minBand && inView(s)).map(([zip, , x, y]) => {
+          const z = byZip[zip];
+          return (
+            <text key={zip} x={x} y={y} textAnchor="middle" dominantBaseline="middle"
+              style={{ fontSize: 13 * scale, fontWeight: 700, fill: z.b >= 2 ? '#fff' : '#14532D', pointerEvents: 'none' }}>{z.n}</text>
+          );
+        })}
+      </svg>
+      <div style={sx('font-size:13px;color:var(--text-2);min-height:18px')}>
+        {selZ ? <><b>{selZ.zip} · {selZ.area}</b> · {selZ.on ? selZ.n + ' shares' : 'outside this region'}</> : sel ? <><b>{sel}</b> · no shares logged yet</> : 'Tap a ZIP to see its count.'}
+      </div>
+      <div>
+        <div style={sx('font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px')}>Top ZIPs</div>
+        {top.map((z, i) => (
+          <button key={z.zip} onClick={() => setSel(z.zip)} style={sx('display:flex;width:100%;align-items:center;gap:10px;padding:7px 0;border:none;border-top:1px solid var(--line);background:none;color:var(--text);font-size:13px;cursor:pointer;text-align:left')}>
+            <span style={sx('width:16px;color:var(--muted)')}>{i + 1}</span>
+            <span style={{ ...sx('width:12px;height:12px;border-radius:3px'), background: RAMP[z.b][0] }} />
+            <span style={sx('flex:1')}>{z.zip} · {z.area}</span>
+            <b>{z.n}</b>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
