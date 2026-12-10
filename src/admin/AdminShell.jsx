@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Reports from './Reports.jsx';
 import Members from './Members.jsx';
 import Outreach from './Outreach.jsx';
@@ -37,6 +38,15 @@ const svgProps = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', st
 
 export default function AdminShell({ slug }) {
   const [collapsed, setCollapsed] = usePref('dts-nav-collapsed', false);
+  // The menu is pinned to the screen; measure the demo bar above it so they don't overlap.
+  useEffect(() => {
+    const bar = document.querySelector('.switcher');
+    if (!bar) return;
+    const set = () => document.documentElement.style.setProperty('--switcher-h', bar.offsetHeight + 'px');
+    set();
+    const ro = new ResizeObserver(set); ro.observe(bar);
+    return () => ro.disconnect();
+  }, []);
   const { role } = useRole();
   const pages = ADMIN_PAGES.filter((p) => role.dashboard.includes(p.slug));
   if (pages.length === 0) return <NoAccess role={role} />;
@@ -52,6 +62,11 @@ export default function AdminShell({ slug }) {
           <div>Disciple the Streets<span>Leadership</span></div>
           <AlertsBell />
         </div>
+        <button className="admin-collapse" onClick={() => setCollapsed(!collapsed)} aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} title={collapsed ? 'Expand menu' : 'Collapse menu'}>
+            <svg {...svgProps}><path d="M15 6l-6 6 6 6" /><path d="M20 4v16" /></svg>
+            <span className="label">Collapse menu</span>
+          </button>
         <div className="admin-links">
           {pages.map((p) => (
             <a key={p.slug} href={'#/admin' + (p.slug ? '/' + p.slug : '')} aria-current={p === page ? 'page' : undefined}
@@ -62,11 +77,6 @@ export default function AdminShell({ slug }) {
           ))}
         </div>
         <div className="admin-foot">
-          <button className="admin-collapse" onClick={() => setCollapsed(!collapsed)} aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} title={collapsed ? 'Expand menu' : 'Collapse menu'}>
-            <svg {...svgProps}><path d="M15 6l-6 6 6 6" /><path d="M20 4v16" /></svg>
-            <span className="label">Collapse menu</span>
-          </button>
           <div className="admin-user">
             <span>{role.initials}</span>
             <div><b>{role.label}</b>{scopeLabel}</div>
